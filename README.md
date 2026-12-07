@@ -33,7 +33,7 @@ Use `<Architecture title="..." layers={[...]} />` inside MDX for a diagram.
 
 ## Resume and photo
 - Resume: `public/resume.pdf`. Replace the file to update it.
-- Photo: `public/images/vijay-portrait.webp`, set via `photo` in `src/data/site.ts`
+- Photo: `public/images/vijay.webp`, set via `photo` in `src/data/site.ts`
 
 ## Environment variables (set in Vercel at launch)
 

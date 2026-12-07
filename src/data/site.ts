@@ -20,7 +20,7 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   resume: "/resume.pdf",
   // Path to a photo in /public, or null to show the initials instead.
-  photo: "/images/vijay-portrait.webp" as string | null,
+  photo: "/images/vijay.webp" as string | null,
   socials: {
     linkedin: "https://www.linkedin.com/in/vijay-narola-6292a4260",
     github: "https://github.com/Vijay70461" as string | null,
