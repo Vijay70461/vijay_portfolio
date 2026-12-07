@@ -60,7 +60,7 @@ You don't need to handle every event. For subscriptions, these cover the lifecyc
 | Event                           | What I do                                  |
 | ------------------------------- | ------------------------------------------ |
 | `checkout.session.completed`    | Link the Stripe subscription to the user   |
-| `customer.subscription.updated` | Sync plan, status and `current_period_end` |
+| `customer.subscription.updated` | Sync plan, status and renewal date         |
 | `customer.subscription.deleted` | Downgrade to the free plan                 |
 | `invoice.payment_failed`        | Show a banner asking to update the card    |
 
@@ -81,6 +81,6 @@ Stripe can send the same event more than once, and not always in order. Two habi
 
 The Stripe customer portal handles card updates, plan changes, invoices and cancellations. A button that creates a portal session saves weeks of UI work, and every change it makes comes back through the same webhooks.
 
-## Takeaway
+## In short
 
 Checkout starts a subscription, but webhooks decide what the user has. Store Stripe's status, handle a handful of events idempotently, and let the customer portal do the rest.

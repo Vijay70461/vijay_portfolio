@@ -34,10 +34,19 @@ function reducer(state: Msg[], action: Action): Msg[] {
 
 ## Render partial markdown safely
 
-Half-received markdown, such as an unclosed code fence, can flash broken formatting. Two fixes worked well:
+Half-received markdown, such as an unclosed code fence, can flash broken formatting while the reply is still arriving. The fix is to close any open fence before rendering, only while the message is still streaming:
 
-1. Close any open code fence temporarily before rendering while `done === false`.
-2. Memoize finished messages so only the message currently streaming re-renders.
+```ts
+const FENCE = "`".repeat(3);
+
+function renderable(text: string, done: boolean) {
+  if (done) return text;
+  const fences = text.split(FENCE).length - 1;
+  return fences % 2 === 1 ? text + "\n" + FENCE : text;
+}
+```
+
+The second fix is to memoize finished messages with `React.memo`, so only the message that is currently streaming re-renders. In a long conversation this is the difference between a smooth stream and a laggy one.
 
 ## Upload first, then reference
 
@@ -45,10 +54,19 @@ Instead of sending large files over the socket, upload images and videos to stor
 
 ## Assume the socket will drop
 
-- Reconnect with exponential backoff.
-- Tag every assistant message with an ID so the server can resume or replay it.
-- Show a quiet "reconnecting…" state instead of an error.
+Mobile networks drop connections all the time, so the UI has to treat it as normal:
 
-## Takeaway
+- Reconnect with exponential backoff and a little jitter, so thousands of clients don't reconnect in the same second.
+- Tag every assistant message with an ID. After reconnecting, the client sends the last ID it received and the server replays anything it missed.
+- Show a quiet "reconnecting…" state instead of an error, and keep the half-finished message on screen.
+
+```ts
+function backoff(attempt: number) {
+  const base = Math.min(1000 * 2 ** attempt, 30_000);
+  return base / 2 + Math.random() * (base / 2);
+}
+```
+
+## Lessons
 
 Most of the work in a good streaming chat is state management, not AI. Get the message model right and the rest follows.

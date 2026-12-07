@@ -39,10 +39,12 @@ import { create } from "zustand";
 
 type Reading = { value: number; at: number };
 
-export const useReadings = create<{
+type ReadingsState = {
   byDevice: Record<string, Reading>;
   apply: (batch: Record<string, Reading>) => void;
-}>((set) => ({
+};
+
+export const useReadings = create<ReadingsState>()((set) => ({
   byDevice: {},
   apply: (batch) => set((s) => ({ byDevice: { ...s.byDevice, ...batch } })),
 }));
@@ -82,6 +84,6 @@ On the server, each client joins a Socket.IO room per facility it can see. The s
 
 Socket.IO reconnects automatically, but the dashboard can miss readings while offline. On `connect`, I fetch a fresh snapshot over HTTP and then continue with live updates, and show a small "Reconnecting…" badge in the meantime instead of stale numbers pretending to be live.
 
-## Takeaway
+## What made the difference
 
 Share one socket, keep live data in a store with selectors, batch fast updates, and use rooms on the server. The dashboard stays responsive no matter how chatty the devices are.

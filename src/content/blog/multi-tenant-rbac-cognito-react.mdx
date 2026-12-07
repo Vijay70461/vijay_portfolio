@@ -10,12 +10,12 @@ On an enterprise SaaS platform, every request answers two questions: _which orga
 
 ## Put the tenant in the token
 
-Cognito lets you add custom attributes to a user, and a pre-token-generation Lambda can copy them into the ID token. I keep two claims there:
+Cognito supports custom user attributes, and they show up as claims in the ID token. I keep two of them:
 
 - `custom:tenantId`, the organization the user belongs to
 - `custom:role`, such as `admin`, `manager` or `member`
 
-Because the claims are signed by Cognito, the API can trust them without a database lookup on every request.
+Because the token is signed by Cognito, the API can trust these claims without a database lookup on every request. One setting matters a lot here: mark both attributes as **not writable** by the app client. Otherwise a user could call the Cognito API with their own access token and promote themselves to `admin`. Only your backend, with admin credentials, should set them.
 
 ## Think in permissions, not roles
 
@@ -55,14 +55,14 @@ function Can({ permission, children }: { permission: Permission; children: React
 // Usage
 <Can permission="user:invite">
   <InviteButton />
-</Can>;
+</Can>
 ```
 
 Hiding a button is a UX decision, not security. The real check always happens on the server.
 
 ## Enforce it in the API
 
-In NestJS, a guard reads the verified token and checks the permission the route needs:
+In NestJS, the JWT guard verifies the token first and attaches the user to the request. A second guard then checks the permission the route needs:
 
 ```ts
 @Injectable()
@@ -79,7 +79,7 @@ export class PermissionGuard implements CanActivate {
 
 ## Scope every query by tenant
 
-The most important rule: the tenant ID comes from the token, never from the request body or URL. With Prisma, I pass it into every repository call so a missing filter is a type error, not a data leak:
+The most important rule: the tenant ID comes from the token, never from the request body or URL. I make it a required argument on every repository method, so nobody can query without deciding which tenant they mean:
 
 ```ts
 findGoals(tenantId: string) {
@@ -87,6 +87,8 @@ findGoals(tenantId: string) {
 }
 ```
 
-## Takeaway
+For extra safety, the same rule can live in the database too, with PostgreSQL row-level security, so even a forgotten filter returns nothing.
 
-Keep the tenant in the signed token, define permissions in one shared file, use the UI checks for experience and the API checks for security, and scope every query by tenant. That covers most of what multi-tenant access control needs.
+## Summary
+
+Keep the tenant in the signed token (and read-only), define permissions in one shared file, use the UI checks for experience and the API checks for security, and scope every query by tenant. That covers most of what multi-tenant access control needs.

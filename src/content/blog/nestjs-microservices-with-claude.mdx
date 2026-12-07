@@ -18,7 +18,7 @@ The worst thing an AI assistant can do is write a lot of plausible code for the 
 - Which events it publishes and which it consumes
 - Which Prisma models it touches
 
-Only after that did we write code. The assistant is great at pointing out where a boundary leaks, and pretty bad at fixing a design that's already been built.
+Only after that did we write code. The assistant is very good at spotting where a boundary leaks while the design is still on paper. Fixing a wrong boundary after the code exists is much more expensive, with or without AI.
 
 ## 2. Make one service the template
 
@@ -47,7 +47,7 @@ With 13 new services sitting next to the Phase 1 ones, the real risk was **drift
 
 ## 4. Use it to debug, not only to write code
 
-The biggest time savings came from debugging, not writing code. Pasting a failing SQS consumer's logs alongside the handler and asking "what are the three most likely causes?" usually turned an hour of guessing into ten minutes.
+The biggest time savings came from debugging, not writing code. Pasting a failing SQS consumer's logs alongside the handler and asking "what are the three most likely causes?" usually got me to the real cause much faster than reading logs alone.
 
 ## What I'd tell another engineer
 
