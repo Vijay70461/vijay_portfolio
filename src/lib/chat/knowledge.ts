@@ -43,7 +43,7 @@ Location: ${site.location}
 Current company: ${site.company}
 Summary: ${site.intro}
 Currently working on: ${site.now.text}
-Experience: 3.6 years in frontend (React, Next.js) and 1.6+ years in backend (Node.js, NestJS).
+Experience: working professionally since February 2023. Within that time: 3.6 years of frontend work (React, Next.js) and 1.6+ years of backend work (Node.js, NestJS). These periods overlap, so never add them together and never state a total above 4 years; if asked for a total, say "since February 2023" and give the frontend and backend figures.
 Availability: open to new full stack and frontend roles.
 Languages: ${site.languages.join(", ")}
 Email: ${site.email}
