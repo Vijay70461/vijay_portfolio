@@ -1,0 +1,44 @@
+export const meta = {
+  title: "AI Pet-Training Platform",
+  summary:
+    "A subscription SaaS that builds personalized training plans for dogs, with a streaming AI chat assistant that understands text, photos and video.",
+  role: "Frontend Developer (Next.js)",
+  period: "Jun 2025 – Dec 2025",
+  tags: ["Next.js 15", "TypeScript", "WebSocket", "Stripe", "Clerk"],
+  featured: true,
+  status: "Shipped",
+  order: 2,
+  highlights: [
+    { value: "3", label: "media types in chat" },
+    { value: "Full", label: "Stripe lifecycle" },
+    { value: "Multi", label: "pet profiles" },
+  ],
+};
+
+## The problem
+
+Generic training videos don't fit every dog. Owners wanted advice tailored to their dog's breed, age and behavior, plus a way to ask questions whenever something goes wrong.
+
+## What I built
+
+- **Onboarding and pet profiles:** behavioral questionnaires that feed AI-curated course recommendations, with support for several pets per account.
+- **An AI chat assistant:** a real-time WebSocket chat that accepts **text, images and video**, streams markdown responses, and suggests relevant courses based on the conversation.
+- **The subscription lifecycle:** tiered Stripe plans, pause and resume, payment history, card management, tax calculated by ZIP code, and a referral and rewards system.
+- **Learning experience:** video lessons, completion tracking, homework, achievement badges and a progress dashboard with charts.
+
+<Architecture
+  title="frontend architecture"
+  layers={[
+    { label: "app", nodes: ["Next.js 15 App Router", "TypeScript", "TailwindCSS"] },
+    { label: "features", nodes: ["Streaming AI chat", "Course player", "Progress dashboard", "Billing"], accent: true },
+    { label: "services", nodes: ["Clerk auth", "Stripe subscriptions", "WebSocket AI backend"] },
+  ]}
+/>
+
+## Challenges
+
+Streaming AI responses that contain markdown, while the user can send images and video in the middle of a conversation, meant careful handling of the message state. Partial chunks render progressively, uploads show inline previews, and the chat recovers cleanly when the connection drops.
+
+## Result
+
+A polished product that brings in new users through referrals and keeps them through progress tracking, with billing that customers manage themselves.

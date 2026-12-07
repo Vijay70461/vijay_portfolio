@@ -1,0 +1,42 @@
+export const meta = {
+  title: "Healthcare IoT Monitoring Platform",
+  summary:
+    "Real-time dashboards for connected medical devices: live alerts, escalation workflows and audit trails for healthcare facilities.",
+  role: "Frontend Developer (Next.js)",
+  period: "Jan 2025 – Aug 2025",
+  tags: ["Next.js 14", "Socket.IO", "Firebase", "Stripe"],
+  featured: true,
+  status: "Shipped",
+  order: 3,
+  highlights: [
+    { value: "3", label: "admin roles" },
+    { value: "4", label: "alert types" },
+    { value: "Live", label: "device streams" },
+  ],
+};
+
+## The problem
+
+Healthcare facilities need to know immediately when a connected device leaves a safe zone, detects motion, or reports an unsafe temperature. They also need a record of who responded, and when, for compliance.
+
+## What I built
+
+- **Live device monitoring:** Socket.IO streams drive real-time charts and device sessions.
+- **Alert management:** geofence, motion, temperature and hotspot alerts, with escalation workflows, scheduling and resolution tracking.
+- **Role-based dashboards:** separate experiences for SuperAdmin, ApplicationAdmin and AccountAdmin, including subscription management.
+- **Compliance:** detailed audit log views for security reviews.
+- **Push notifications:** Firebase delivers critical alerts even when the dashboard isn't open.
+- **Staff time tracking:** check-in and check-out screens for healthcare staff.
+
+<Architecture
+  title="real-time data flow"
+  layers={[
+    { label: "devices", nodes: ["Connected medical devices", "Sensors (GPS, motion, temp)"] },
+    { label: "backend", nodes: ["Socket.IO server", "Alert engine", "Firebase Cloud Messaging"] },
+    { label: "frontend", nodes: ["Next.js 14 dashboards", "Live charts", "Alert workflows", "Audit logs"], accent: true },
+  ]}
+/>
+
+## Result
+
+Facility teams see device status as it happens, respond faster to critical alerts, and get a complete audit trail for compliance.

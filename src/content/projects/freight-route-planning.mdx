@@ -1,0 +1,39 @@
+export const meta = {
+  title: "Freight Route Planning System",
+  summary:
+    "A route-engineering tool for US trucking operations: plan multi-stop routes across states, track vehicles live, and manage the fleet from one dashboard.",
+  role: "Frontend Developer (React)",
+  period: "Mar 2024 – Oct 2024",
+  tags: ["React", "Google Maps API", "Dashboards"],
+  featured: false,
+  status: "Shipped",
+  order: 4,
+  highlights: [
+    { value: "15%", label: "lower logistics costs" },
+    { value: "Multi", label: "stop optimization" },
+    { value: "Live", label: "vehicle tracking" },
+  ],
+};
+
+## The problem
+
+Logistics managers were planning interstate freight routes by hand across several tools. That made it hard to optimize stops or see where trucks actually were.
+
+## What I built
+
+- **Interactive route planning** on Google Maps, with multi-stop optimization across state lines.
+- **Real-time vehicle tracking** on the same map.
+- **A fleet manager dashboard** that brings routes, vehicles and costs together.
+
+<Architecture
+  title="frontend overview"
+  layers={[
+    { label: "ui", nodes: ["React", "Route planner", "Fleet dashboard"], accent: true },
+    { label: "maps", nodes: ["Google Maps JS API", "Directions & routing", "Live markers"] },
+    { label: "data", nodes: ["Routing backend API", "Vehicle telemetry"] },
+  ]}
+/>
+
+## Result
+
+The fleet manager dashboard helped **reduce logistics costs by 15%**.

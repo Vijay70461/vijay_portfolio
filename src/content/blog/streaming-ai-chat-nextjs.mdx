@@ -1,0 +1,54 @@
+export const meta = {
+  title: "Streaming AI chat UI in Next.js with WebSockets",
+  description:
+    "Patterns for rendering streamed markdown, handling media uploads mid-conversation and recovering from dropped connections.",
+  date: "2026-10-02",
+  tags: ["Next.js", "WebSocket", "AI", "React"],
+};
+
+A chat UI looks simple until the responses stream in token by token, users attach photos and videos halfway through a reply, and the connection drops on a train. These are the patterns I settled on while building an AI assistant for a consumer SaaS product.
+
+## Model messages as a reducer
+
+Streaming changes one message many times per second. A reducer keeps those updates predictable:
+
+```ts
+type Msg = { id: string; role: "user" | "assistant"; text: string; done: boolean };
+
+type Action =
+  | { type: "add"; msg: Msg }
+  | { type: "chunk"; id: string; delta: string }
+  | { type: "done"; id: string };
+
+function reducer(state: Msg[], action: Action): Msg[] {
+  switch (action.type) {
+    case "add":
+      return [...state, action.msg];
+    case "chunk":
+      return state.map((m) => (m.id === action.id ? { ...m, text: m.text + action.delta } : m));
+    case "done":
+      return state.map((m) => (m.id === action.id ? { ...m, done: true } : m));
+  }
+}
+```
+
+## Render partial markdown safely
+
+Half-received markdown, such as an unclosed code fence, can flash broken formatting. Two fixes worked well:
+
+1. Close any open code fence temporarily before rendering while `done === false`.
+2. Memoize finished messages so only the message currently streaming re-renders.
+
+## Upload first, then reference
+
+Instead of sending large files over the socket, upload images and videos to storage first and send only a reference in the chat message. The UI shows an inline preview right away, so the conversation never waits on the upload.
+
+## Assume the socket will drop
+
+- Reconnect with exponential backoff.
+- Tag every assistant message with an ID so the server can resume or replay it.
+- Show a quiet "reconnecting…" state instead of an error.
+
+## Takeaway
+
+Most of the work in a good streaming chat is state management, not AI. Get the message model right and the rest follows.

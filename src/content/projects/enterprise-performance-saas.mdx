@@ -1,0 +1,52 @@
+export const meta = {
+  title: "Enterprise Performance Management SaaS",
+  summary:
+    "A multi-tenant platform that helps organizations turn strategy into tracked action, from React 19 UI to 13 event-driven NestJS microservices on AWS.",
+  role: "Frontend Developer → Full Stack Owner",
+  period: "Jan 2026 – Present",
+  tags: ["React 19", "NestJS", "PostgreSQL", "Prisma", "AWS", "pgvector"],
+  featured: true,
+  status: "In progress",
+  order: 1,
+  highlights: [
+    { value: "13", label: "NestJS microservices" },
+    { value: "5", label: "hierarchy levels" },
+    { value: "2", label: "phases shipped" },
+  ],
+};
+
+## The problem
+
+Enterprise leadership teams set goals in slide decks, then lose track of them. The client needed one place where a strategy breaks down into work people actually do, and where executives can see progress without asking for status reports.
+
+## My role
+
+In **Phase 1** I owned the React frontend and contributed to the NestJS backend. In **Phase 2** I took **end-to-end full stack ownership**: I extended the frontend and designed and built **13 new backend microservices**.
+
+## What I built
+
+- **A 5-level work hierarchy:** Group → Goal → Strategy → Initiative → Action Item, with roll-up progress at every level.
+- **Multi-tenancy with RBAC:** AWS Cognito authentication with tenant-scoped data and role-based permissions in both the UI and the API.
+- **Real-time updates:** WebSocket events keep dashboards current while teams update their work.
+- **An AI layer:** the Vercel AI SDK with **pgvector** produces executive summaries and semantic search across all work items.
+- **An event-driven backend:** services communicate asynchronously through **SNS + SQS**, **SES** sends transactional and notification email, and **S3 + Amplify** handle files and deploys.
+- **Schema integrity:** shared Prisma models and consistent API contracts between the Phase 1 services and the 13 new ones.
+
+<Architecture
+  title="phase 2: event-driven architecture"
+  layers={[
+    { label: "client", nodes: ["React 19 + Vite", "Material-UI", "WebSocket client"] },
+    { label: "edge / auth", nodes: ["AWS Amplify", "API Gateway", "Cognito (RBAC, tenants)"] },
+    { label: "services", nodes: ["13 NestJS microservices", "AI summaries (Vercel AI SDK)"], accent: true },
+    { label: "messaging", nodes: ["SNS topics", "SQS queues", "SES email"] },
+    { label: "data", nodes: ["Aurora PostgreSQL", "Prisma ORM", "pgvector", "S3"] },
+  ]}
+/>
+
+## How I worked
+
+I built the whole Phase 2 codebase with **Claude as an AI pair programmer**. I used it for code generation, debugging and architecture reviews, which let one engineer deliver what would normally take a small team. Observability through Sentry and New Relic kept the new services honest in production.
+
+## Result
+
+The platform moved from a frontend-led first phase to a scalable, multi-tenant, event-driven system. My own role grew from frontend developer to full stack owner along the way.

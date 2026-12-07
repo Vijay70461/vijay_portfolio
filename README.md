@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vijay Narola: Portfolio
 
-## Getting Started
+Personal developer portfolio built with **Next.js 16 (App Router, Cache Components)**, **Tailwind CSS v4** and **MDX**. The full plan is in [PLAN.md](PLAN.md).
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev       # http://localhost:3000
+npm run build     # production build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | Where |
+|---|---|
+| Name, title, contact, stats, photo, socials | `src/data/site.ts` |
+| Skills | `src/data/skills.ts` |
+| Experience timeline (`git log` style) | `src/data/experience.ts` |
+| Project case studies | `src/content/projects/*.mdx` |
+| Blog posts | `src/content/blog/*.mdx` |
+| Content registry (add new MDX files here) | `src/lib/content.ts` |
+| Theme colors | `src/app/globals.css` (`:root` / `.dark`) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Add a project or post
+1. Create `src/content/projects/my-project.mdx` (or `src/content/blog/my-post.mdx`) starting with `export const meta = { ... }`. Copy an existing file for the fields.
+2. Register it in `src/lib/content.ts` with one import and one line in the registry.
 
-## Learn More
+Use `<Architecture title="..." layers={[...]} />` inside MDX for a diagram.
 
-To learn more about Next.js, take a look at the following resources:
+## Still to add
+- `public/resume.pdf`: your resume (the download buttons point here)
+- Profile photo: put it in `public/images/` and set `photo` in `src/data/site.ts`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment variables (set in Vercel at launch)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Purpose |
+|---|---|
+| `RESEND_API_KEY` | Sends contact-form email. Without it, dev logs messages to the console and production shows an "email me directly" message. |
+| `CONTACT_TO` | Optional; defaults to the email in `site.ts` |
+| `CONTACT_FROM` | Optional; a sender on your verified Resend domain (defaults to `onboarding@resend.dev`) |
+| `NEXT_PUBLIC_SITE_URL` | Your final domain, used for SEO, the sitemap and RSS |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+Push to GitHub, import the repo in Vercel, add the env vars above and deploy.

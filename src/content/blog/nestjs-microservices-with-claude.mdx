@@ -1,0 +1,54 @@
+export const meta = {
+  title: "Building 13 NestJS microservices with Claude as my pair programmer",
+  description:
+    "What changed when I used an AI pair programmer to take a whole backend phase from design to production.",
+  date: "2026-11-18",
+  tags: ["NestJS", "AI", "Architecture"],
+};
+
+In Phase 2 of an enterprise SaaS project, I went from frontend developer to owning the whole stack: the React frontend **and** 13 new NestJS microservices. I couldn't have done it alone in the time we had, so I didn't. I worked with Claude as a pair programmer throughout.
+
+These are the habits that made the biggest difference.
+
+## 1. Design before generating
+
+The worst thing an AI assistant can do is write a lot of plausible code for the wrong design. So every service started with a short conversation that covered:
+
+- What the service owns, and what it must never own
+- Which events it publishes and which it consumes
+- Which Prisma models it touches
+
+Only after that did we write code. The assistant is great at pointing out where a boundary leaks, and pretty bad at fixing a design that's already been built.
+
+## 2. Make one service the template
+
+The first service set the patterns that every later one copied: module layout, DTO validation, error filters and event handlers.
+
+```ts
+@Injectable()
+export class ActionItemEvents {
+  constructor(private readonly sns: SnsPublisher) {}
+
+  async completed(item: ActionItem) {
+    await this.sns.publish("action-item.completed", {
+      id: item.id,
+      tenantId: item.tenantId,
+      initiativeId: item.initiativeId,
+    });
+  }
+}
+```
+
+With a good template, the prompt for each new service becomes "same as the initiative service, but for X." Review gets faster too, because every service looks the same.
+
+## 3. Keep contracts in one place
+
+With 13 new services sitting next to the Phase 1 ones, the real risk was **drift**: two services that disagree on the shape of an event. Shared Prisma models and one set of typed event payloads meant the compiler caught most mismatches before a human or an AI had to.
+
+## 4. Use it to debug, not only to write code
+
+The biggest time savings came from debugging, not writing code. Pasting a failing SQS consumer's logs alongside the handler and asking "what are the three most likely causes?" usually turned an hour of guessing into ten minutes.
+
+## What I'd tell another engineer
+
+AI pair programming doesn't replace understanding the system. It **raises the cost of not understanding it**, because you can now produce code much faster than you can review it. Keep the design small, the patterns consistent and the contracts typed, and let the assistant handle the repetitive parts.
