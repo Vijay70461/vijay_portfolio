@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { site } from "@/data/site";
+import { serverEnv } from "@/lib/env";
 
 export type ContactState = {
   status: "idle" | "success" | "error";
@@ -14,7 +15,7 @@ export type ContactState = {
 
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name.").max(100),
-  email: z.string().trim().email("Please enter a valid email address."),
+  email: z.string().trim().pipe(z.email("Please enter a valid email address.")),
   message: z.string().trim().min(10, "A few more words, please (10+ characters).").max(5000),
 });
 
@@ -61,7 +62,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   }
 
   const { name, email, message } = parsed.data;
-  const apiKey = process.env.RESEND_API_KEY;
+  const { RESEND_API_KEY: apiKey, CONTACT_FROM, CONTACT_TO } = serverEnv();
 
   if (!apiKey) {
     if (process.env.NODE_ENV !== "production") {
@@ -75,21 +76,28 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
     };
   }
 
+  // Newlines in a subject line can break email headers.
+  const subjectName = name.replace(/[\r\n]+/g, " ");
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.CONTACT_FROM ?? "Portfolio <onboarding@resend.dev>",
-      to: [process.env.CONTACT_TO ?? site.email],
+      from: CONTACT_FROM ?? "Portfolio <onboarding@resend.dev>",
+      to: [CONTACT_TO ?? site.email],
       reply_to: email,
-      subject: `Portfolio message from ${name}`,
+      subject: `Portfolio message from ${subjectName}`,
       text: `From: ${name} <${email}>\n\n${message}`,
       html: `<p><strong>From:</strong> ${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
     }),
+    signal: AbortSignal.timeout(15_000),
+  }).catch((err: unknown) => {
+    console.error("[contact] Resend request failed", err);
+    return null;
   });
 
-  if (!res.ok) {
-    console.error("[contact] Resend error", res.status, await res.text());
+  if (!res?.ok) {
+    console.error("[contact] Resend error", res?.status, await res?.text().catch(() => ""));
     return {
       status: "error",
       message: `Something went wrong sending your message. Please email ${site.email} directly.`,

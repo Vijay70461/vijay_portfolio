@@ -5,8 +5,9 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { site } from "@/data/site";
+import { serverEnv } from "@/lib/env";
 import { themeScript } from "@/lib/theme-script";
-import { getPosts, getProjects } from "@/lib/content";
+import { getPostList, getProjects } from "@/lib/content";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CommandPalette } from "@/components/layout/command-palette";
@@ -35,8 +36,8 @@ export const metadata: Metadata = {
     types: { "application/rss+xml": "/rss.xml" },
   },
   // Set GOOGLE_SITE_VERIFICATION in Vercel with the code from Google Search Console.
-  verification: process.env.GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+  verification: serverEnv().GOOGLE_SITE_VERIFICATION
+    ? { google: serverEnv().GOOGLE_SITE_VERIFICATION }
     : undefined,
 };
 
@@ -49,7 +50,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const projects = getProjects().map((p) => ({ title: p.title, href: `/projects/${p.slug}` }));
-  const posts = getPosts().map((p) => ({ title: p.title, href: `/blog/${p.slug}` }));
+  const chatEnabled = Boolean(serverEnv().CHAT_API_KEY);
+  const posts = getPostList().map((p) => ({ title: p.title, href: `/blog/${p.slug}` }));
 
   return (
     <html
@@ -77,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <CommandPalette projects={projects} posts={posts} />
         {/* The chat assistant only appears once CHAT_API_KEY is set (see README). */}
-        {process.env.CHAT_API_KEY && <ChatWidget />}
+        {chatEnabled && <ChatWidget />}
         <Analytics />
         <SpeedInsights />
       </body>

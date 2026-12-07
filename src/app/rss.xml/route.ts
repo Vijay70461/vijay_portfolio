@@ -1,11 +1,11 @@
-import { getPosts } from "@/lib/content";
+import { getPostList } from "@/lib/content";
 import { site } from "@/data/site";
 
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function GET() {
-  const items = getPosts()
+  const items = getPostList()
     .map(
       (p) => `    <item>
       <title>${escape(p.title)}</title>

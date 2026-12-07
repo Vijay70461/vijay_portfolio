@@ -27,16 +27,6 @@ export function SectionHeading({
   );
 }
 
-export function Tag({ children }: { children: ReactNode }) {
-  return <span className="text-xs text-subtle">{children}</span>;
-}
-
-/** Dot-separated list of tags, e.g. "React · NestJS · AWS". */
-export function TagLine({ tags, max }: { tags: readonly string[]; max?: number }) {
-  const shown = max ? tags.slice(0, max) : tags;
-  return <p className="text-sm text-subtle">{shown.join(" · ")}</p>;
-}
-
 export function PageHeader({ title, intro }: { title: string; intro?: ReactNode }) {
   return (
     <header className="pb-12 pt-16 sm:pt-24">
@@ -47,7 +37,18 @@ export function PageHeader({ title, intro }: { title: string; intro?: ReactNode 
 }
 
 /** Project card used in grids (home page, projects page). */
-export function ProjectCard({ project, index }: { project: ProjectSummary; index?: number }) {
+type HeadingLevel = "h2" | "h3";
+
+export function ProjectCard({
+  project,
+  index,
+  headingLevel: Heading = "h3",
+}: {
+  project: ProjectSummary;
+  index?: number;
+  /** h2 when the card sits directly under the page h1, h3 under a section h2. */
+  headingLevel?: HeadingLevel;
+}) {
   return (
     <Link
       href={`/projects/${project.slug}`}
@@ -57,7 +58,7 @@ export function ProjectCard({ project, index }: { project: ProjectSummary; index
         <span>{index !== undefined ? String(index + 1).padStart(2, "0") : project.status}</span>
         <span>{project.period}</span>
       </div>
-      <h3 className="mt-5 text-lg font-semibold leading-snug tracking-tight">{project.title}</h3>
+      <Heading className="mt-5 text-lg font-semibold leading-snug tracking-tight">{project.title}</Heading>
       <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted">{project.summary}</p>
       <div className="mt-5 flex flex-wrap gap-1.5">
         {project.tags.slice(0, 4).map((t) => (
@@ -74,37 +75,12 @@ export function ProjectCard({ project, index }: { project: ProjectSummary; index
   );
 }
 
-/** Editorial project row (used on the projects page). */
-export function ProjectRow({ project }: { project: ProjectSummary }) {
-  return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className="group grid gap-2 border-b border-border py-7 sm:grid-cols-[1fr_auto] sm:gap-8"
-    >
-      <div>
-        <h3 className="text-xl font-medium tracking-tight transition-colors group-hover:text-accent">
-          {project.title}
-          <ArrowUpRight className="ml-1 inline size-4 -translate-y-0.5 opacity-0 transition-opacity group-hover:opacity-100" />
-        </h3>
-        <p className="mt-2 max-w-2xl leading-relaxed text-muted">{project.summary}</p>
-        <div className="mt-3">
-          <TagLine tags={project.tags} max={5} />
-        </div>
-      </div>
-      <p className="text-sm text-subtle sm:pt-1.5 sm:text-right">
-        {project.period}
-        <br className="hidden sm:block" />
-        <span className="sm:hidden"> · </span>
-        {project.role}
-      </p>
-    </Link>
-  );
-}
-
 export function PostRow({
   post,
+  headingLevel: Heading = "h3",
 }: {
   post: Pick<Post, "slug" | "title" | "description" | "date" | "readingTime">;
+  headingLevel?: HeadingLevel;
 }) {
   return (
     <Link
@@ -115,9 +91,9 @@ export function PostRow({
         {formatDate(post.date)}
       </time>
       <div>
-        <h3 className="text-lg font-medium tracking-tight transition-colors group-hover:text-accent">
+        <Heading className="text-lg font-medium tracking-tight transition-colors group-hover:text-accent">
           {post.title}
-        </h3>
+        </Heading>
         <p className="mt-1.5 leading-relaxed text-muted">{post.description}</p>
         <p className="mt-2 text-xs text-subtle">{post.readingTime} min read</p>
       </div>

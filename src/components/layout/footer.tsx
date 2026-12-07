@@ -18,7 +18,7 @@ export function Footer() {
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           {links.map((l) => (
             <li key={l.label}>
-              {l.href.startsWith("/") && !l.href.endsWith(".pdf") && !l.href.endsWith(".xml") ? (
+              {l.href.startsWith("/") && !l.href.endsWith(".pdf") ? (
                 <Link href={l.href} className="link hover:text-fg">
                   {l.label}
                 </Link>

@@ -14,39 +14,6 @@ import {
 } from "@/components/ui";
 import type { Post, ProjectSummary } from "@/lib/content";
 
-export function Avatar({
-  size = 112,
-  rounded = "full",
-}: {
-  size?: number;
-  rounded?: "full" | "xl";
-}) {
-  const shape = rounded === "full" ? "rounded-full" : "rounded-2xl";
-  return site.photo ? (
-    <div
-      style={{ width: size, height: size }}
-      className={`relative shrink-0 overflow-hidden ${shape} border border-border bg-gradient-to-b from-accent-soft to-bg-elev`}
-    >
-      <Image
-        src={site.photo}
-        alt={`Photo of ${site.name}`}
-        fill
-        sizes={`${size}px`}
-        priority
-        className="object-cover"
-      />
-    </div>
-  ) : (
-    <div
-      aria-hidden="true"
-      style={{ width: size, height: size }}
-      className={`grid shrink-0 place-items-center ${shape} border border-border bg-bg-elev text-3xl font-semibold text-accent`}
-    >
-      {site.initials}
-    </div>
-  );
-}
-
 /** Large portrait for the hero, with a small caption card. */
 function Portrait() {
   return (
@@ -58,7 +25,7 @@ function Portrait() {
             alt={`Photo of ${site.name}`}
             fill
             sizes="(min-width: 1024px) 380px, 80vw"
-            priority
+            preload
             className="object-cover object-top"
           />
         ) : (

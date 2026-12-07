@@ -1,7 +1,7 @@
 import { site } from "@/data/site";
 import { experience } from "@/data/experience";
 import { skills } from "@/data/skills";
-import { getPosts, getProjects } from "@/lib/content";
+import { getPostList, getProjects } from "@/lib/content";
 
 /**
  * System prompt for the "Ask about Vijay" assistant.
@@ -30,7 +30,7 @@ export function buildSystemPrompt() {
     })
     .join("\n");
 
-  const posts = getPosts()
+  const posts = getPostList()
     .map((p) => `- "${p.title}" (/blog/${p.slug})`)
     .join("\n");
 

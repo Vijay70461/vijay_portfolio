@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getPosts, getProjects, toSummary } from "@/lib/content";
 import { site } from "@/data/site";
+import { experience } from "@/data/experience";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import {
   ContactCta,
@@ -23,10 +24,11 @@ const personJsonLd = {
   description: site.description,
   email: `mailto:${site.email}`,
   telephone: site.phone,
-  address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressCountry: "IN" },
+  address: { "@type": "PostalAddress", addressLocality: site.location.split(",")[0], addressCountry: "IN" },
   url: site.url,
   ...(site.photo ? { image: `${site.url}${site.photo}` } : {}),
-  worksFor: { "@type": "Organization", name: "Sigma Solve Ltd." },
+  // The current role is listed first in experience.ts.
+  worksFor: { "@type": "Organization", name: experience[0].company },
   knowsAbout: site.knowsAbout,
   knowsLanguage: site.languages,
   sameAs: [site.socials.linkedin, site.socials.github].filter(Boolean),

@@ -20,7 +20,7 @@ export default function BlogPage() {
       />
       <div className="border-t border-border">
         {posts.map((p) => (
-          <PostRow key={p.slug} post={p} />
+          <PostRow key={p.slug} post={p} headingLevel="h2" />
         ))}
       </div>
     </>

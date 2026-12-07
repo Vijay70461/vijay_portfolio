@@ -1,17 +1,19 @@
 import { z } from "zod";
+import { site } from "@/data/site";
+import { serverEnv } from "@/lib/env";
 import { buildSystemPrompt } from "@/lib/chat/knowledge";
 
 /**
  * "Ask about Vijay" chat endpoint.
  * Talks to any OpenAI-compatible chat API (Groq by default) and streams the
- * reply back as plain text. Configure with environment variables:
+ * reply back as plain text. Configure with environment variables
+ * (validated in src/lib/env.ts):
  *   CHAT_API_KEY   required, e.g. a Groq API key
  *   CHAT_BASE_URL  optional, default https://api.groq.com/openai/v1
  *   CHAT_MODEL     optional, default openai/gpt-oss-20b
  */
 
-const BASE_URL = process.env.CHAT_BASE_URL ?? "https://api.groq.com/openai/v1";
-const MODEL = process.env.CHAT_MODEL ?? "openai/gpt-oss-20b";
+const UPSTREAM_TIMEOUT_MS = 20_000;
 
 const bodySchema = z.object({
   messages: z
@@ -40,12 +42,23 @@ function rateLimited(ip: string) {
   return false;
 }
 
+/**
+ * Browsers always send Origin on cross-site POSTs. Only this site's own pages
+ * may use the endpoint, so other sites can't spend the API quota.
+ */
+function allowedOrigin(req: Request) {
+  const origin = req.headers.get("origin");
+  if (!origin) return req.headers.get("sec-fetch-site") !== "cross-site";
+  return origin === new URL(req.url).origin || origin === site.url;
+}
+
 const text = (msg: string, status: number) =>
   new Response(msg, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
 export async function POST(req: Request) {
-  const apiKey = process.env.CHAT_API_KEY;
+  const { CHAT_API_KEY: apiKey, CHAT_BASE_URL, CHAT_MODEL } = serverEnv();
   if (!apiKey) return text("The assistant isn't set up yet.", 503);
+  if (!allowedOrigin(req)) return text("Forbidden.", 403);
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (rateLimited(ip)) {
@@ -60,18 +73,19 @@ export async function POST(req: Request) {
   }
 
   const request = (extra: Record<string, unknown>) =>
-    fetch(`${BASE_URL}/chat/completions`, {
+    fetch(`${CHAT_BASE_URL}/chat/completions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: MODEL,
+        model: CHAT_MODEL,
         stream: true,
         temperature: 0.3,
         max_completion_tokens: 700,
         messages: [{ role: "system", content: buildSystemPrompt() }, ...body.messages],
         ...extra,
       }),
-      signal: req.signal,
+      // Stop if the visitor leaves, or if the provider takes too long to respond.
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
     }).catch(() => null);
 
   // Low reasoning effort keeps token use (and free-tier rate limits) down on
@@ -81,7 +95,7 @@ export async function POST(req: Request) {
 
   if (!upstream || !upstream.ok || !upstream.body) {
     const busy = upstream?.status === 429;
-    console.error("[chat] upstream error", upstream?.status, await upstream?.text().catch(() => ""));
+    console.error("[chat] upstream error", upstream?.status ?? "no response", await upstream?.text().catch(() => ""));
     return text(
       busy
         ? "The assistant is busy right now. Please try again in a minute."
@@ -100,7 +114,15 @@ export async function POST(req: Request) {
     async pull(controller) {
       // Keep reading until we have text to send (some SSE chunks carry none).
       for (;;) {
-        const { value, done } = await reader.read();
+        let chunk: ReadableStreamReadResult<Uint8Array>;
+        try {
+          chunk = await reader.read();
+        } catch {
+          // Timed out or aborted mid-stream: end what we've sent so far.
+          controller.close();
+          return;
+        }
+        const { value, done } = chunk;
         if (done) {
           controller.close();
           return;

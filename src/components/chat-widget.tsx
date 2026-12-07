@@ -15,6 +15,9 @@ const SUGGESTIONS = [
   "How can I contact him?",
 ];
 
+const linkCls = "text-accent underline underline-offset-2";
+const EMAIL = /^[\w.+-]+@[\w-]+\.[\w.]+$/;
+
 /** Turns site paths, URLs, emails and **bold** in a reply into rich text. */
 function renderRich(text: string): ReactNode[] {
   const pattern =
@@ -24,29 +27,33 @@ function renderRich(text: string): ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**")) {
       return <strong key={i}>{part.slice(2, -2)}</strong>;
     }
-    if (/^https?:\/\//.test(part)) {
-      const href = part.replace(/[.,]+$/, "");
+    if (/^https?:\/\//.test(part) || EMAIL.test(part)) {
+      // The pattern can swallow sentence punctuation; keep it outside the link.
+      const value = part.replace(/[.,]+$/, "");
+      const trailing = part.slice(value.length);
+      const isUrl = value.startsWith("http");
       return (
-        <a key={i} href={href} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
-          {href}
-        </a>
-      );
-    }
-    if (/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(part)) {
-      const email = part.replace(/[.,]+$/, "");
-      return (
-        <a key={i} href={`mailto:${email}`} className="text-accent underline underline-offset-2">
-          {email}
-        </a>
+        <Fragment key={i}>
+          {isUrl ? (
+            <a href={value} target="_blank" rel="noreferrer" className={linkCls}>
+              {value}
+            </a>
+          ) : (
+            <a href={`mailto:${value}`} className={linkCls}>
+              {value}
+            </a>
+          )}
+          {trailing}
+        </Fragment>
       );
     }
     if (part.startsWith("/")) {
       return part.endsWith(".pdf") ? (
-        <a key={i} href={part} className="text-accent underline underline-offset-2">
+        <a key={i} href={part} className={linkCls}>
           {part}
         </a>
       ) : (
-        <Link key={i} href={part} className="text-accent underline underline-offset-2">
+        <Link key={i} href={part} className={linkCls}>
           {part}
         </Link>
       );
@@ -60,9 +67,17 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  // Screen readers hear each finished answer once, not every streamed chunk.
+  const [announcement, setAnnouncement] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  const close = () => {
+    setOpen(false);
+    launcherRef.current?.focus();
+  };
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -82,10 +97,12 @@ export function ChatWidget() {
     setMessages([...history, { role: "assistant", content: "" }]);
     setInput("");
     setLoading(true);
+    setAnnouncement("");
 
     const controller = new AbortController();
     abortRef.current = controller;
 
+    let reply = "";
     const setReply = (fn: (prev: string) => string) =>
       setMessages((m) => {
         const copy = [...m];
@@ -93,6 +110,10 @@ export function ChatWidget() {
         copy[copy.length - 1] = { ...last, content: fn(last.content) };
         return copy;
       });
+    const replaceReply = (value: string) => {
+      reply = value;
+      setReply(() => value);
+    };
 
     try {
       const res = await fetch("/api/chat", {
@@ -104,7 +125,7 @@ export function ChatWidget() {
 
       if (!res.ok || !res.body) {
         const msg = await res.text().catch(() => "");
-        setReply(() => `${msg || "Something went wrong."} You can also email ${site.email}.`);
+        replaceReply(`${msg || "Something went wrong."} You can also email ${site.email}.`);
         return;
       }
 
@@ -114,14 +135,16 @@ export function ChatWidget() {
         const { value, done } = await reader.read();
         if (done) break;
         const chunk = decoder.decode(value, { stream: true });
+        reply += chunk;
         setReply((prev) => prev + chunk);
       }
-      setReply((prev) => prev || `Sorry, I couldn't answer that. You can email ${site.email}.`);
+      if (!reply) replaceReply(`Sorry, I couldn't answer that. You can email ${site.email}.`);
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
-        setReply(() => `Connection problem. Please try again, or email ${site.email}.`);
+        replaceReply(`Connection problem. Please try again, or email ${site.email}.`);
       }
     } finally {
+      setAnnouncement(reply);
       setLoading(false);
       abortRef.current = null;
     }
@@ -133,6 +156,9 @@ export function ChatWidget() {
         <div
           role="dialog"
           aria-label={`Ask about ${site.shortName}`}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") close();
+          }}
           className="fixed inset-x-3 bottom-20 z-50 flex max-h-[min(600px,calc(100dvh-7rem))] flex-col overflow-hidden rounded-2xl border border-border bg-bg-elev shadow-[0_24px_64px_-16px_rgba(0,0,0,0.35)] sm:inset-x-auto sm:right-6 sm:w-[380px]"
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -142,7 +168,7 @@ export function ChatWidget() {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={close}
               aria-label="Close chat"
               className="grid size-8 place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-fg"
             >
@@ -150,7 +176,7 @@ export function ChatWidget() {
             </button>
           </div>
 
-          <div ref={listRef} className="scroll-thin flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+          <div ref={listRef} className="scroll-thin flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {messages.length === 0 ? (
               <div>
                 <p className="text-sm leading-relaxed text-muted">
@@ -171,6 +197,7 @@ export function ChatWidget() {
                 </div>
               </div>
             ) : (
+              // Messages are only ever appended, so the index is a stable key.
               messages.map((m, i) => (
                 <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
                   <div
@@ -181,7 +208,7 @@ export function ChatWidget() {
                     {m.content ? (
                       m.role === "assistant" ? renderRich(m.content) : m.content
                     ) : (
-                      <span className="inline-flex gap-1 py-1" aria-label="Typing">
+                      <span className="inline-flex gap-1 py-1" role="img" aria-label="Typing">
                         <span className="size-1.5 animate-bounce rounded-full bg-subtle [animation-delay:-0.3s]" />
                         <span className="size-1.5 animate-bounce rounded-full bg-subtle [animation-delay:-0.15s]" />
                         <span className="size-1.5 animate-bounce rounded-full bg-subtle" />
@@ -209,7 +236,6 @@ export function ChatWidget() {
                   e.preventDefault();
                   send(input);
                 }
-                if (e.key === "Escape") setOpen(false);
               }}
               rows={1}
               maxLength={600}
@@ -226,6 +252,9 @@ export function ChatWidget() {
               <ArrowUp className="size-4" />
             </button>
           </form>
+          <p className="sr-only" role="status" aria-live="polite">
+            {announcement}
+          </p>
           <p className="px-4 pb-2.5 text-center text-[11px] text-subtle">
             AI can make mistakes. For anything important, email{" "}
             <a href={`mailto:${site.email}`} className="underline underline-offset-2">
@@ -237,6 +266,7 @@ export function ChatWidget() {
       )}
 
       <button
+        ref={launcherRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : `Ask about ${site.shortName}`}

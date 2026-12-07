@@ -60,6 +60,10 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
 
 export function JsonLd({ data }: { data: object }) {
   return (
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+    <script
+      type="application/ld+json"
+      // Escape "<" so a value containing "</script>" can never close the tag early.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
   );
 }

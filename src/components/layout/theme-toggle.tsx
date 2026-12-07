@@ -2,20 +2,13 @@
 
 import { useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
-import { useTheme } from "@/lib/theme";
+import { applyPreferredTheme, useTheme } from "@/lib/theme";
 
 export function ThemeToggle() {
   const { theme, toggle } = useTheme();
 
   // Backup for client-rendered paths (e.g. not-found) where the head script may not run.
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("theme");
-      const want =
-        stored ?? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-      document.documentElement.classList.toggle("dark", want === "dark");
-    } catch {}
-  }, []);
+  useEffect(() => applyPreferredTheme(), []);
 
   const next = theme === "dark" ? "light" : "dark";
   return (

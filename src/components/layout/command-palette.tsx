@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { site } from "@/data/site";
 import { toggleTheme } from "@/lib/theme";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { LinkedinIcon } from "@/components/icons";
 
 const OPEN_EVENT = "open-command-palette";
@@ -46,6 +47,16 @@ export function CommandPalette({
   const [active, setActive] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useModalFocus(open, dialogRef);
+
+  // Hide the toast after a moment; the cleanup also covers unmounting.
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 1800);
+    return () => clearTimeout(id);
+  }, [toast]);
 
   const close = () => {
     setOpen(false);
@@ -141,7 +152,6 @@ export function CommandPalette({
         run: () => {
           navigator.clipboard?.writeText(site.email);
           setToast("Email copied");
-          setTimeout(() => setToast(null), 1800);
         },
       },
       {
@@ -176,7 +186,7 @@ export function CommandPalette({
     if (e.key === "Escape") close();
     else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, filtered.length - 1));
+      setActive((a) => Math.max(0, Math.min(a + 1, filtered.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
@@ -204,6 +214,7 @@ export function CommandPalette({
           onMouseDown={close}
         >
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"

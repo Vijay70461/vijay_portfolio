@@ -19,7 +19,7 @@ export default function ProjectsPage() {
       />
       <div className="grid gap-5 md:grid-cols-2">
         {getProjects().map((p, i) => (
-          <ProjectCard key={p.slug} project={toSummary(p)} index={i} />
+          <ProjectCard key={p.slug} project={toSummary(p)} index={i} headingLevel="h2" />
         ))}
       </div>
     </>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { site } from "@/data/site";
 import { JsonLd, pageMetadata } from "@/lib/seo";
-import { Avatar } from "@/components/sections/home";
+import { Avatar } from "@/components/avatar";
 import { ButtonLink, SectionHeading } from "@/components/ui";
 
 export const metadata: Metadata = pageMetadata({
@@ -111,7 +111,7 @@ export default function AboutPage() {
 
         <aside className="order-first lg:order-none">
           <div className="rounded-2xl border border-border bg-bg-elev p-6">
-            <Avatar size={96} rounded="xl" />
+            <Avatar size={96} rounded="xl" preload />
             <p className="mt-5 text-lg font-semibold tracking-tight">
               {site.name}
             </p>
