@@ -14,8 +14,8 @@ export const site = {
   // Placeholder until a domain is chosen at launch.
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   resume: "/resume.pdf",
-  // Set to a path like "/images/vijay.jpg" once a photo is added to /public.
-  photo: null as string | null,
+  // Path to a photo in /public, or null to show the initials instead.
+  photo: "/images/vijay.webp" as string | null,
   socials: {
     linkedin: "https://www.linkedin.com/in/vijay-narola-6292a4260",
     github: "https://github.com/Vijay70461" as string | null,

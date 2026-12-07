@@ -29,9 +29,9 @@ npm run lint
 
 Use `<Architecture title="..." layers={[...]} />` inside MDX for a diagram.
 
-## Still to add
-- `public/resume.pdf`: your resume (the download buttons point here)
-- Profile photo: put it in `public/images/` and set `photo` in `src/data/site.ts`
+## Resume and photo
+- Resume: `public/resume.pdf`. Replace the file to update it.
+- Photo: `public/images/vijay.webp`, set via `photo` in `src/data/site.ts`
 
 ## Environment variables (set in Vercel at launch)
 

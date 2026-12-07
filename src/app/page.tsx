@@ -18,6 +18,7 @@ const personJsonLd = {
   telephone: site.phone,
   address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressCountry: "IN" },
   url: site.url,
+  ...(site.photo ? { image: `${site.url}${site.photo}` } : {}),
   sameAs: [site.socials.linkedin, site.socials.github].filter(Boolean),
 };
 

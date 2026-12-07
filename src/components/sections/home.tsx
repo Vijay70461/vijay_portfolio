@@ -9,14 +9,19 @@ import type { Post, Project } from "@/lib/content";
 
 export function Avatar({ size = 112 }: { size?: number }) {
   return site.photo ? (
-    <Image
-      src={site.photo}
-      alt={site.name}
-      width={size}
-      height={size}
-      priority
-      className="rounded-2xl border border-border object-cover"
-    />
+    <div
+      style={{ width: size, height: size }}
+      className="relative shrink-0 overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-accent-soft to-bg-elev"
+    >
+      <Image
+        src={site.photo}
+        alt={`Photo of ${site.name}`}
+        fill
+        sizes={`${size}px`}
+        priority
+        className="object-cover"
+      />
+    </div>
   ) : (
     <div
       aria-hidden="true"
