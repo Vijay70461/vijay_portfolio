@@ -33,7 +33,13 @@ type Item = {
   run: () => void;
 };
 
-export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: Entry[] }) {
+export function CommandPalette({
+  projects,
+  posts,
+}: {
+  projects: Entry[];
+  posts: Entry[];
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -71,11 +77,41 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
     const go = (href: string) => () => router.push(href);
     const icon = (C: typeof Home) => <C className="size-4" />;
     return [
-      { id: "home", label: "Home", group: "Pages", icon: icon(Home), run: go("/") },
-      { id: "projects", label: "Projects", group: "Pages", icon: icon(FolderGit2), run: go("/projects") },
-      { id: "blog", label: "Writing", group: "Pages", icon: icon(FileText), run: go("/blog") },
-      { id: "about", label: "About", group: "Pages", icon: icon(User), run: go("/about") },
-      { id: "contact", label: "Contact", group: "Pages", icon: icon(Mail), run: go("/contact") },
+      {
+        id: "home",
+        label: "Home",
+        group: "Pages",
+        icon: icon(Home),
+        run: go("/"),
+      },
+      {
+        id: "projects",
+        label: "Projects",
+        group: "Pages",
+        icon: icon(FolderGit2),
+        run: go("/projects"),
+      },
+      {
+        id: "blog",
+        label: "Writing",
+        group: "Pages",
+        icon: icon(FileText),
+        run: go("/blog"),
+      },
+      {
+        id: "about",
+        label: "About",
+        group: "Pages",
+        icon: icon(User),
+        run: go("/about"),
+      },
+      {
+        id: "contact",
+        label: "Contact",
+        group: "Pages",
+        icon: icon(Mail),
+        run: go("/contact"),
+      },
       ...projects.map((p) => ({
         id: p.href,
         label: p.title,
@@ -90,7 +126,13 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
         icon: icon(FileText),
         run: go(p.href),
       })),
-      { id: "theme", label: "Toggle theme", group: "Actions", icon: icon(Palette), run: toggleTheme },
+      {
+        id: "theme",
+        label: "Toggle theme",
+        group: "Actions",
+        icon: icon(Palette),
+        run: toggleTheme,
+      },
       {
         id: "copy-email",
         label: "Copy email address",
@@ -158,19 +200,19 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
       )}
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[15vh] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[14vh] backdrop-blur-[2px]"
           onMouseDown={close}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            className="w-full max-w-lg overflow-hidden rounded-lg border border-border bg-bg-elev shadow-2xl"
+            className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-bg-elev shadow-[0_24px_64px_-16px_rgba(0,0,0,0.35)]"
             onMouseDown={(e) => e.stopPropagation()}
             onKeyDown={onKeyDown}
           >
-            <div className="flex items-center gap-2 border-b border-border px-4">
-              <Search className="size-4 text-muted" />
+            <div className="flex items-center gap-3 border-b border-border px-4">
+              <Search className="size-[18px] shrink-0 text-subtle" />
               <input
                 ref={inputRef}
                 value={query}
@@ -183,14 +225,20 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="cmdk-list"
-                aria-activedescendant={filtered[active] ? `cmdk-${active}` : undefined}
-                className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted"
+                aria-activedescendant={
+                  filtered[active] ? `cmdk-${active}` : undefined
+                }
+                className="h-14 w-full bg-transparent text-[15px] outline-none placeholder:text-subtle focus-visible:outline-none"
               />
-              <kbd className="rounded border border-border px-1.5 font-mono text-[10px] text-muted">
+              <kbd className="shrink-0 rounded-md border border-border px-1.5 py-0.5 font-mono text-[10px] text-subtle">
                 esc
               </kbd>
             </div>
-            <ul id="cmdk-list" role="listbox" className="max-h-80 overflow-y-auto p-2">
+            <ul
+              id="cmdk-list"
+              role="listbox"
+              className="scroll-thin max-h-[min(360px,55vh)] overflow-y-auto p-2"
+            >
               {filtered.length === 0 && (
                 <li className="px-3 py-6 text-center text-sm text-muted">
                   No results
@@ -202,7 +250,7 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
                 return (
                   <li key={item.id} role="presentation">
                     {header && (
-                      <p className="px-3 pb-1 pt-2 text-xs font-medium text-subtle">
+                      <p className="px-3 pb-1.5 pt-3 text-[11px] font-medium uppercase tracking-wider text-subtle">
                         {header}
                       </p>
                     )}
@@ -212,21 +260,44 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
                       aria-selected={i === active}
                       onMouseMove={() => setActive(i)}
                       onClick={() => select(item)}
-                      className={`flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm ${
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                         i === active ? "bg-accent-soft text-fg" : "text-muted"
                       }`}
                     >
                       {item.icon}
                       <span className="flex-1 truncate">{item.label}</span>
-                      {i === active && <ArrowRight className="size-3.5 text-accent" />}
+                      {i === active && (
+                        <ArrowRight className="size-3.5 text-accent" />
+                      )}
                     </div>
                   </li>
                 );
               })}
             </ul>
+            <div className="flex items-center gap-4 border-t border-border px-4 py-2.5 text-[11px] text-subtle">
+              <span className="flex items-center gap-1.5">
+                <Kbd>↑</Kbd>
+                <Kbd>↓</Kbd> to navigate
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Kbd>↵</Kbd> to open
+              </span>
+              <span className="ml-auto flex items-center gap-1.5">
+                <Kbd>Ctrl</Kbd>
+                <Kbd>K</Kbd> to toggle
+              </span>
+            </div>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="inline-grid min-w-5 place-items-center rounded border border-border bg-bg px-1 font-mono text-[10px]">
+      {children}
+    </kbd>
   );
 }

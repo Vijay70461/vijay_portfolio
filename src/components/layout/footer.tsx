@@ -8,7 +8,6 @@ export function Footer() {
     { label: "LinkedIn", href: site.socials.linkedin },
     ...(site.socials.github ? [{ label: "GitHub", href: site.socials.github }] : []),
     { label: "Resume", href: site.resume },
-    { label: "RSS", href: "/rss.xml" },
   ];
   return (
     <footer className="mt-28 border-t border-border">
