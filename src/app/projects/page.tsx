@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getProjects, toSummary } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { PageHeader, ProjectRow } from "@/components/ui";
+import { PageHeader, ProjectCard } from "@/components/ui";
 
 export const metadata: Metadata = pageMetadata({
   path: "/projects",
@@ -17,9 +17,9 @@ export default function ProjectsPage() {
         title="Projects"
         intro="Client work from the last few years. The clients are under NDA, so names and screenshots are left out, but the problems, my role and the engineering are real."
       />
-      <div className="border-t border-border">
-        {getProjects().map((p) => (
-          <ProjectRow key={p.slug} project={toSummary(p)} />
+      <div className="grid gap-5 md:grid-cols-2">
+        {getProjects().map((p, i) => (
+          <ProjectCard key={p.slug} project={toSummary(p)} index={i} />
         ))}
       </div>
     </>

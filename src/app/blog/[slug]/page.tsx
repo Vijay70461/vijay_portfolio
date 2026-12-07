@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 }
 
 const prose =
-  "prose prose-neutral prose-lg max-w-none dark:prose-invert prose-headings:font-serif prose-headings:font-normal prose-headings:tracking-tight prose-headings:scroll-mt-24 prose-h2:text-3xl prose-p:leading-relaxed prose-a:text-accent prose-strong:text-fg";
+  "prose prose-neutral prose-lg max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:tracking-tight prose-headings:scroll-mt-24 prose-h2:text-3xl prose-p:leading-relaxed prose-a:text-accent prose-strong:text-fg";
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
@@ -66,22 +66,22 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         <ArrowLeft className="size-4" /> All posts
       </Link>
 
-      <header className="mt-10 max-w-3xl">
+      <header className="mt-10 max-w-4xl border-b border-border pb-10">
         <p className="text-sm text-subtle">
           <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingTime} min read ·{" "}
           {post.tags.join(", ")}
         </p>
-        <h1 className="mt-3 font-serif text-4xl leading-[1.1] tracking-tight sm:text-6xl">{post.title}</h1>
-        <p className="mt-5 text-xl leading-relaxed text-muted">{post.description}</p>
+        <h1 className="mt-3 font-display text-4xl leading-[1.08] sm:text-5xl">{post.title}</h1>
+        <p className="mt-5 max-w-3xl text-xl leading-relaxed text-muted">{post.description}</p>
       </header>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_180px]">
-        <div className={prose}>
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16">
+        <div className={`${prose} max-w-[720px]`}>
           <Content />
         </div>
         {post.toc.length > 1 && (
           <aside className="hidden lg:block">
-            <nav aria-label="Table of contents" className="sticky top-28 text-sm">
+            <nav aria-label="Table of contents" className="sticky top-24 border-l border-border pl-5 text-sm">
               <p className="mb-3 font-medium">On this page</p>
               <ul className="space-y-2">
                 {post.toc.map((h) => (

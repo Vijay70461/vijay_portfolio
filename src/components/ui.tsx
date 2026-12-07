@@ -13,7 +13,7 @@ export function SectionHeading({
 }) {
   return (
     <div className="mb-8 flex items-baseline justify-between gap-4 border-b border-border pb-4">
-      <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">{title}</h2>
+      <h2 className="font-display text-2xl sm:text-3xl">{title}</h2>
       {action && (
         <Link
           href={action.href}
@@ -40,13 +40,41 @@ export function TagLine({ tags, max }: { tags: readonly string[]; max?: number }
 export function PageHeader({ title, intro }: { title: string; intro?: ReactNode }) {
   return (
     <header className="pb-12 pt-16 sm:pt-24">
-      <h1 className="font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">{title}</h1>
+      <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">{title}</h1>
       {intro && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p>}
     </header>
   );
 }
 
-/** Editorial project row used on the home page and the projects list. */
+/** Project card used in grids (home page, projects page). */
+export function ProjectCard({ project, index }: { project: ProjectSummary; index?: number }) {
+  return (
+    <Link
+      href={`/projects/${project.slug}`}
+      className="group flex h-full flex-col rounded-xl border border-border bg-bg-elev p-6 transition hover:-translate-y-0.5 hover:border-fg/25 hover:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.25)]"
+    >
+      <div className="flex items-center justify-between text-xs text-subtle">
+        <span>{index !== undefined ? String(index + 1).padStart(2, "0") : project.status}</span>
+        <span>{project.period}</span>
+      </div>
+      <h3 className="mt-5 text-lg font-semibold leading-snug tracking-tight">{project.title}</h3>
+      <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted">{project.summary}</p>
+      <div className="mt-5 flex flex-wrap gap-1.5">
+        {project.tags.slice(0, 4).map((t) => (
+          <span key={t} className="rounded-md bg-accent-soft px-2 py-0.5 text-xs text-muted">
+            {t}
+          </span>
+        ))}
+      </div>
+      <p className="mt-6 flex items-center gap-1 text-sm font-medium">
+        Read case study
+        <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </p>
+    </Link>
+  );
+}
+
+/** Editorial project row (used on the projects page). */
 export function ProjectRow({ project }: { project: ProjectSummary }) {
   return (
     <Link

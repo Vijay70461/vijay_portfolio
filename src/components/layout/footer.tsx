@@ -12,7 +12,7 @@ export function Footer() {
   ];
   return (
     <footer className="mt-28 border-t border-border">
-      <div className="mx-auto flex max-w-4xl flex-col gap-4 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
         <p>
           © {site.name}. Designed and built in {site.location.split(",")[0]}.
         </p>

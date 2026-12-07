@@ -15,7 +15,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-md">
       <nav
         aria-label="Main"
-        className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-5 sm:px-8"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-10"
       >
         <Link href="/" className="text-[15px] font-semibold tracking-tight">
           {site.name}
@@ -52,7 +52,7 @@ export function Navbar() {
       </nav>
       <ul
         aria-label="Main (mobile)"
-        className="mx-auto flex max-w-4xl gap-5 overflow-x-auto px-5 pb-3 sm:hidden"
+        className="mx-auto flex max-w-6xl gap-5 overflow-x-auto px-5 pb-3 sm:hidden"
       >
         {nav.map((item) => (
           <li key={item.href}>

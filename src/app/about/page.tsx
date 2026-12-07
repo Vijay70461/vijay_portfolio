@@ -66,45 +66,79 @@ export default function AboutPage() {
         }}
       />
 
-      <header className="grid gap-10 pb-12 pt-16 sm:grid-cols-[1fr_180px] sm:items-end sm:pt-24">
-        <h1 className="font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">
+      <header className="pb-12 pt-16 sm:pt-24">
+        <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
           A bit about me
         </h1>
-        <div className="order-first sm:order-none">
-          <Avatar size={160} />
-        </div>
       </header>
 
-      <div className="max-w-2xl space-y-5 text-lg leading-relaxed">
-        <p>
-          I&apos;m {site.name}, a developer in {site.location}. I studied computer engineering at{" "}
-          {education.school} and joined Sigma Solve in 2023 as a frontend developer.
-        </p>
-        <p className="text-muted">
-          Most of my first three years went into React and Next.js: AI-powered SaaS products, IoT
-          monitoring dashboards, healthcare tools and a route planner for a US trucking company. I
-          got good at turning messy requirements (multi-tenant data, role-based access, payments,
-          live updates) into screens that feel simple.
-        </p>
-        <p className="text-muted">
-          In 2026 I moved into the backend. On the second phase of an enterprise platform I owned
-          the whole stack, including 13 NestJS microservices that communicate through AWS SNS and
-          SQS. It changed how I build frontends too: I now think about the queue and the database
-          before I draw the first screen.
-        </p>
-        {/* TODO(Vijay): add a line about life outside work: a hobby, sport, something you're learning. */}
-        <p className="text-muted">
-          I speak {site.languages.slice(0, -1).join(", ")} and {site.languages.at(-1)}.
-        </p>
-      </div>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
+        <div>
+          <div className="max-w-2xl space-y-5 text-lg leading-relaxed">
+            <p>
+              I&apos;m {site.name}, a developer in {site.location}. I studied
+              computer engineering at {education.school} and joined Sigma Solve
+              in 2023 as a frontend developer.
+            </p>
+            <p className="text-muted">
+              Most of my first three years went into React and Next.js:
+              AI-powered SaaS products, IoT monitoring dashboards, healthcare
+              tools and a route planner for a US trucking company. I got good at
+              turning messy requirements (multi-tenant data, role-based access,
+              payments, live updates) into screens that feel simple.
+            </p>
+            <p className="text-muted">
+              In 2026 I moved into the backend. On the second phase of an
+              enterprise platform I owned the whole stack, including 13 NestJS
+              microservices that communicate through AWS SNS and SQS. It changed
+              how I build frontends too: I now think about the queue and the
+              database before I draw the first screen.
+            </p>
+            {/* TODO(Vijay): add a line about life outside work: a hobby, sport, something you're learning. */}
+            <p className="text-muted">
+              I speak {site.languages.slice(0, -1).join(", ")} and{" "}
+              {site.languages.at(-1)}.
+            </p>
+          </div>
 
-      <div className="mt-10 flex flex-wrap gap-3">
-        <ButtonLink href={site.resume}>
-          <Download className="size-4" /> Download resume
-        </ButtonLink>
-        <ButtonLink href="/contact" variant="ghost">
-          Get in touch
-        </ButtonLink>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <ButtonLink href={site.resume}>
+              <Download className="size-4" /> Download resume
+            </ButtonLink>
+            <ButtonLink href="/contact" variant="ghost">
+              Get in touch
+            </ButtonLink>
+          </div>
+        </div>
+
+        <aside className="order-first lg:order-none">
+          <div className="rounded-2xl border border-border bg-bg-elev p-6">
+            <Avatar size={96} rounded="xl" />
+            <p className="mt-5 text-lg font-semibold tracking-tight">
+              {site.name}
+            </p>
+            <p className="text-muted">{site.title}</p>
+            <dl className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
+              {[
+                ["Based in", site.location],
+                ["Works at", site.company],
+                ["Experience", "Since Feb 2023"],
+                ["Languages", site.languages.join(", ")],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4">
+                  <dt className="text-subtle">{k}</dt>
+                  <dd className="text-right">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <a
+              href={`mailto:${site.email}`}
+              className="link mt-6 inline-block text-sm font-medium"
+            >
+              {site.email}
+            </a>
+          </div>
+        </aside>
       </div>
 
       <section className="pt-20">
@@ -126,7 +160,9 @@ export default function AboutPage() {
             <details key={f.q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                 {f.q}
-                <span className="text-xl leading-none text-subtle transition-transform group-open:rotate-45">+</span>
+                <span className="text-xl leading-none text-subtle transition-transform group-open:rotate-45">
+                  +
+                </span>
               </summary>
               <p className="mt-3 max-w-2xl leading-relaxed text-muted">{f.a}</p>
             </details>
