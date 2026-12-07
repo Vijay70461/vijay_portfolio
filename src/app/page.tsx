@@ -27,7 +27,6 @@ const personJsonLd = {
   url: site.url,
   ...(site.photo ? { image: `${site.url}${site.photo}` } : {}),
   worksFor: { "@type": "Organization", name: "Sigma Solve Ltd." },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "Gujarat Technological University" },
   knowsAbout: site.knowsAbout,
   knowsLanguage: site.languages,
   sameAs: [site.socials.linkedin, site.socials.github].filter(Boolean),

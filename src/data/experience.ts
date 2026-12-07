@@ -41,9 +41,3 @@ export const experience: Role[] = [
     ],
   },
 ];
-
-export const education = {
-  degree: "B.E. Computer Engineering",
-  school: "Gujarat Technological University",
-  period: "2014 – 2019",
-};

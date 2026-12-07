@@ -5,9 +5,9 @@ export const site = {
   title: "Full Stack Developer",
   stack: "React, Next.js, NestJS and AWS",
   description:
-    "Vijay Narola is a full stack developer in Ahmedabad, India, building production web apps with React, Next.js, NestJS and AWS. 3+ years, 8+ shipped products.",
+    "Vijay Narola is a full stack developer in Ahmedabad, India, building production web apps with React, Next.js, NestJS and AWS. 3.6 years in frontend, 1.6+ years in backend, 8+ shipped products.",
   intro:
-    "I build web products end to end. For three years at Sigma Solve I've shipped the frontends of 8+ production apps in React and Next.js. This year I took over the backend of an enterprise platform too, designing 13 NestJS services that talk to each other over AWS SNS and SQS.",
+    "I build web products end to end. At Sigma Solve I've spent 3.6 years shipping the frontends of 8+ production apps in React and Next.js, and the last 1.6+ years working on the backend too, most recently designing 13 NestJS services that talk to each other over AWS SNS and SQS.",
   now: {
     text: "Extending a multi-tenant performance-management platform: React 19 on the front, NestJS services on AWS behind it.",
     updated: "Dec 2026",

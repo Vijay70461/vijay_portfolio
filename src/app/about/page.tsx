@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { site } from "@/data/site";
-import { education } from "@/data/experience";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import { Avatar } from "@/components/sections/home";
 import { ButtonLink, SectionHeading } from "@/components/ui";
@@ -35,7 +34,7 @@ const faq = [
   },
   {
     q: "How much experience does Vijay have?",
-    a: "3+ years building production React and Next.js applications at Sigma Solve, and 6+ months of hands-on backend ownership, including designing 13 NestJS microservices on AWS.",
+    a: "3.6 years building production React and Next.js applications at Sigma Solve, and 1.6+ years of backend work with Node.js and NestJS, including designing 13 NestJS microservices on AWS.",
   },
   {
     q: "Where is Vijay based?",
@@ -76,23 +75,22 @@ export default function AboutPage() {
         <div>
           <div className="max-w-2xl space-y-5 text-lg leading-relaxed">
             <p>
-              I&apos;m {site.name}, a developer in {site.location}. I studied
-              computer engineering at {education.school} and joined Sigma Solve
-              in 2023 as a frontend developer.
+              I&apos;m {site.name}, a developer in {site.location}. I joined
+              Sigma Solve in 2023 as a frontend developer.
             </p>
             <p className="text-muted">
-              Most of my first three years went into React and Next.js:
-              AI-powered SaaS products, IoT monitoring dashboards, healthcare
-              tools and a route planner for a US trucking company. I got good at
-              turning messy requirements (multi-tenant data, role-based access,
-              payments, live updates) into screens that feel simple.
+              Most of my work has been in React and Next.js: AI-powered SaaS
+              products, IoT monitoring dashboards, healthcare tools and a route
+              planner for a US trucking company. I got good at turning messy
+              requirements (multi-tenant data, role-based access, payments, live
+              updates) into screens that feel simple.
             </p>
             <p className="text-muted">
-              In 2026 I moved into the backend. On the second phase of an
-              enterprise platform I owned the whole stack, including 13 NestJS
-              microservices that communicate through AWS SNS and SQS. It changed
-              how I build frontends too: I now think about the queue and the
-              database before I draw the first screen.
+              For the last 1.6+ years I&apos;ve worked on the backend too. On
+              the second phase of an enterprise platform I owned the whole
+              stack, including 13 NestJS microservices that communicate through
+              AWS SNS and SQS. It changed how I build frontends too: I now think
+              about the queue and the database before I draw the first screen.
             </p>
             {/* TODO(Vijay): add a line about life outside work: a hobby, sport, something you're learning. */}
             <p className="text-muted">
@@ -122,7 +120,8 @@ export default function AboutPage() {
               {[
                 ["Based in", site.location],
                 ["Works at", site.company],
-                ["Experience", "Since Feb 2023"],
+                ["Frontend", "3.6 years"],
+                ["Backend", "1.6+ years"],
                 ["Languages", site.languages.join(", ")],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">
