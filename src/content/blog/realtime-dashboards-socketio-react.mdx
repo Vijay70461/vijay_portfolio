@@ -1,0 +1,87 @@
+export const meta = {
+  title: "Real-time dashboards with Socket.IO and React, without re-render storms",
+  description:
+    "Patterns from building live monitoring dashboards: one socket per app, buffered updates, and components that only re-render when their own data changes.",
+  date: "2026-05-20",
+  tags: ["React", "Socket.IO", "Performance"],
+};
+
+A healthcare IoT dashboard I worked on showed live readings from many connected devices at once, along with alerts that had to appear immediately. Keeping a screen like that smooth is mostly about controlling re-renders. These are the patterns I rely on.
+
+## One socket for the whole app
+
+Opening a socket inside each component that needs live data leads to duplicate connections and duplicate events. I create one connection and share it through context:
+
+```tsx
+const SocketContext = createContext<Socket | null>(null);
+
+export function SocketProvider({ token, children }: { token: string; children: React.ReactNode }) {
+  const [socket, setSocket] = useState<Socket | null>(null);
+
+  useEffect(() => {
+    const s = io(process.env.NEXT_PUBLIC_SOCKET_URL!, { auth: { token } });
+    setSocket(s);
+    return () => {
+      s.disconnect();
+    };
+  }, [token]);
+
+  return <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>;
+}
+```
+
+## Keep live data outside React state
+
+Putting every reading into one big `useState` means every message re-renders everything that reads it. A small external store with selectors lets each component subscribe to only its own device:
+
+```ts
+import { create } from "zustand";
+
+type Reading = { value: number; at: number };
+
+export const useReadings = create<{
+  byDevice: Record<string, Reading>;
+  apply: (batch: Record<string, Reading>) => void;
+}>((set) => ({
+  byDevice: {},
+  apply: (batch) => set((s) => ({ byDevice: { ...s.byDevice, ...batch } })),
+}));
+
+// A card re-renders only when its own device changes
+const reading = useReadings((s) => s.byDevice[deviceId]);
+```
+
+## Buffer high-frequency updates
+
+Nobody can read a number that changes 20 times a second. I collect incoming readings and apply them to the store in batches, once per animation frame:
+
+```ts
+let buffer: Record<string, Reading> = {};
+let scheduled = false;
+
+socket.on("reading", (r: { deviceId: string } & Reading) => {
+  buffer[r.deviceId] = { value: r.value, at: r.at };
+  if (!scheduled) {
+    scheduled = true;
+    requestAnimationFrame(() => {
+      useReadings.getState().apply(buffer);
+      buffer = {};
+      scheduled = false;
+    });
+  }
+});
+```
+
+Alerts are the exception: they skip the buffer and show up straight away.
+
+## Subscribe to rooms, not everything
+
+On the server, each client joins a Socket.IO room per facility it can see. The server only emits to the rooms that care, so clients never receive (or filter) data they shouldn't have. It's lighter on the network and a permissions boundary at the same time.
+
+## Plan for reconnects
+
+Socket.IO reconnects automatically, but the dashboard can miss readings while offline. On `connect`, I fetch a fresh snapshot over HTTP and then continue with live updates, and show a small "Reconnecting…" badge in the meantime instead of stale numbers pretending to be live.
+
+## Takeaway
+
+Share one socket, keep live data in a store with selectors, batch fast updates, and use rooms on the server. The dashboard stays responsive no matter how chatty the devices are.

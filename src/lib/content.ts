@@ -11,6 +11,9 @@ import * as brokerage from "@/content/projects/freight-brokerage-platform.mdx";
 
 import * as postNest from "@/content/blog/nestjs-microservices-with-claude.mdx";
 import * as postStreaming from "@/content/blog/streaming-ai-chat-nextjs.mdx";
+import * as postRbac from "@/content/blog/multi-tenant-rbac-cognito-react.mdx";
+import * as postStripe from "@/content/blog/stripe-subscriptions-nextjs-webhooks.mdx";
+import * as postRealtime from "@/content/blog/realtime-dashboards-socketio-react.mdx";
 
 /**
  * To add content: create an .mdx file with `export const meta = {...}`
@@ -52,6 +55,9 @@ const projectModules: Record<string, MdxModule<ProjectMeta>> = {
 const postModules: Record<string, MdxModule<PostMeta>> = {
   "nestjs-microservices-with-claude": postNest as unknown as MdxModule<PostMeta>,
   "streaming-ai-chat-nextjs": postStreaming as unknown as MdxModule<PostMeta>,
+  "multi-tenant-rbac-cognito-react": postRbac as unknown as MdxModule<PostMeta>,
+  "stripe-subscriptions-nextjs-webhooks": postStripe as unknown as MdxModule<PostMeta>,
+  "realtime-dashboards-socketio-react": postRealtime as unknown as MdxModule<PostMeta>,
 };
 
 export type Project = ProjectMeta & { slug: string; Content: ComponentType };

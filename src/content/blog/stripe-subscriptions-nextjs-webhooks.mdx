@@ -1,0 +1,86 @@
+export const meta = {
+  title: "Stripe subscriptions in Next.js: trust the webhooks",
+  description:
+    "Handling the whole subscription lifecycle (trials, upgrades, failed payments and cancellations) by treating Stripe webhooks as the source of truth.",
+  date: "2026-07-14",
+  tags: ["Next.js", "Stripe", "Payments"],
+};
+
+The first version of a subscription flow usually goes like this: user clicks "Subscribe", Checkout succeeds, the success page marks them as paid. It works in the demo and breaks in real life. Cards fail on renewal, people cancel from the billing portal, and the success page never loads because someone closed the tab.
+
+When I built the subscription flow for an AI pet-training SaaS, the rule that fixed all of this was simple: **the database only changes when Stripe tells us something happened.**
+
+## Checkout only starts the process
+
+A Server Action creates the Checkout session and redirects. It doesn't grant anything:
+
+```ts
+"use server";
+
+export async function startCheckout(priceId: string) {
+  const user = await requireUser();
+  const session = await stripe.checkout.sessions.create({
+    mode: "subscription",
+    customer: user.stripeCustomerId,
+    line_items: [{ price: priceId, quantity: 1 }],
+    success_url: `${process.env.APP_URL}/billing?status=success`,
+    cancel_url: `${process.env.APP_URL}/billing`,
+  });
+  redirect(session.url!);
+}
+```
+
+The success page just says "Thanks, we're activating your plan", and reads the real status from the database.
+
+## One webhook route, verified
+
+The webhook route needs the raw body to verify Stripe's signature:
+
+```ts
+export async function POST(req: Request) {
+  const body = await req.text();
+  const signature = req.headers.get("stripe-signature")!;
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+  } catch {
+    return new Response("Invalid signature", { status: 400 });
+  }
+
+  await handleEvent(event);
+  return new Response("ok");
+}
+```
+
+## The events that matter
+
+You don't need to handle every event. For subscriptions, these cover the lifecycle:
+
+| Event                           | What I do                                  |
+| ------------------------------- | ------------------------------------------ |
+| `checkout.session.completed`    | Link the Stripe subscription to the user   |
+| `customer.subscription.updated` | Sync plan, status and `current_period_end` |
+| `customer.subscription.deleted` | Downgrade to the free plan                 |
+| `invoice.payment_failed`        | Show a banner asking to update the card    |
+
+The trick is to store Stripe's own `status` (`trialing`, `active`, `past_due`, `canceled`) instead of inventing a separate one. Then the app's access check is one line:
+
+```ts
+const hasAccess = ["trialing", "active"].includes(subscription.status);
+```
+
+## Make handlers idempotent
+
+Stripe can send the same event more than once, and not always in order. Two habits keep that safe:
+
+1. Save each processed `event.id` and skip duplicates.
+2. When syncing, fetch the latest subscription from Stripe instead of trusting the event payload alone.
+
+## Let Stripe host the hard parts
+
+The Stripe customer portal handles card updates, plan changes, invoices and cancellations. A button that creates a portal session saves weeks of UI work, and every change it makes comes back through the same webhooks.
+
+## Takeaway
+
+Checkout starts a subscription, but webhooks decide what the user has. Store Stripe's status, handle a handful of events idempotently, and let the customer portal do the rest.

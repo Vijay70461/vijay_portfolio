@@ -1,0 +1,92 @@
+export const meta = {
+  title: "Multi-tenant RBAC with AWS Cognito and React",
+  description:
+    "How I structure tenants, roles and permissions so the UI and the API agree on who can do what, without scattering role checks across components.",
+  date: "2026-09-08",
+  tags: ["React", "AWS", "Cognito", "Security"],
+};
+
+On an enterprise SaaS platform, every request answers two questions: _which organization is this user in_, and _what are they allowed to do there_. Get either wrong and one customer sees another customer's data. This is the setup I use with AWS Cognito, a React frontend and a NestJS API.
+
+## Put the tenant in the token
+
+Cognito lets you add custom attributes to a user, and a pre-token-generation Lambda can copy them into the ID token. I keep two claims there:
+
+- `custom:tenantId`, the organization the user belongs to
+- `custom:role`, such as `admin`, `manager` or `member`
+
+Because the claims are signed by Cognito, the API can trust them without a database lookup on every request.
+
+## Think in permissions, not roles
+
+Checking `role === "admin"` all over the codebase breaks the day a new role appears. Instead, map roles to permissions in one place and check permissions everywhere else:
+
+```ts
+export const permissions = {
+  admin: ["goal:read", "goal:write", "user:invite", "billing:manage"],
+  manager: ["goal:read", "goal:write", "user:invite"],
+  member: ["goal:read"],
+} as const;
+
+export type Role = keyof typeof permissions;
+export type Permission = (typeof permissions)[Role][number];
+
+export function can(role: Role, permission: Permission) {
+  return (permissions[role] as readonly string[]).includes(permission);
+}
+```
+
+The same file is shared by the frontend and the backend, so both sides always agree.
+
+## A small hook and a gate component
+
+In React, components ask a question instead of knowing about roles:
+
+```tsx
+function useCan(permission: Permission) {
+  const { user } = useAuth();
+  return user ? can(user.role, permission) : false;
+}
+
+function Can({ permission, children }: { permission: Permission; children: React.ReactNode }) {
+  return useCan(permission) ? <>{children}</> : null;
+}
+
+// Usage
+<Can permission="user:invite">
+  <InviteButton />
+</Can>;
+```
+
+Hiding a button is a UX decision, not security. The real check always happens on the server.
+
+## Enforce it in the API
+
+In NestJS, a guard reads the verified token and checks the permission the route needs:
+
+```ts
+@Injectable()
+export class PermissionGuard implements CanActivate {
+  constructor(private reflector: Reflector) {}
+
+  canActivate(ctx: ExecutionContext) {
+    const needed = this.reflector.get<Permission>("permission", ctx.getHandler());
+    const { user } = ctx.switchToHttp().getRequest();
+    return !needed || can(user.role, needed);
+  }
+}
+```
+
+## Scope every query by tenant
+
+The most important rule: the tenant ID comes from the token, never from the request body or URL. With Prisma, I pass it into every repository call so a missing filter is a type error, not a data leak:
+
+```ts
+findGoals(tenantId: string) {
+  return this.prisma.goal.findMany({ where: { tenantId } });
+}
+```
+
+## Takeaway
+
+Keep the tenant in the signed token, define permissions in one shared file, use the UI checks for experience and the API checks for security, and scope every query by tenant. That covers most of what multi-tenant access control needs.
