@@ -38,6 +38,10 @@ export const experience: Role[] = [
         period: "2024",
         text: "Built a route-planning UI on Google Maps for a US trucking company. Its fleet dashboard helped cut logistics costs by 15%.",
       },
+      {
+        period: "2023",
+        text: "Built the carrier and shipper portals in Next.js for a freight brokerage platform.",
+      },
     ],
   },
 ];

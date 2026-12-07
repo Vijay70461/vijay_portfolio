@@ -7,6 +7,7 @@ import * as enterprise from "@/content/projects/enterprise-performance-saas.mdx"
 import * as petTraining from "@/content/projects/ai-pet-training-platform.mdx";
 import * as healthcare from "@/content/projects/healthcare-iot-monitoring.mdx";
 import * as freight from "@/content/projects/freight-route-planning.mdx";
+import * as brokerage from "@/content/projects/freight-brokerage-platform.mdx";
 
 import * as postNest from "@/content/blog/nestjs-microservices-with-claude.mdx";
 import * as postStreaming from "@/content/blog/streaming-ai-chat-nextjs.mdx";
@@ -45,6 +46,7 @@ const projectModules: Record<string, MdxModule<ProjectMeta>> = {
   "ai-pet-training-platform": petTraining as unknown as MdxModule<ProjectMeta>,
   "healthcare-iot-monitoring": healthcare as unknown as MdxModule<ProjectMeta>,
   "freight-route-planning": freight as unknown as MdxModule<ProjectMeta>,
+  "freight-brokerage-platform": brokerage as unknown as MdxModule<ProjectMeta>,
 };
 
 const postModules: Record<string, MdxModule<PostMeta>> = {
