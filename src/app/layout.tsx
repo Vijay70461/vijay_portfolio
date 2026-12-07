@@ -10,6 +10,7 @@ import { getPosts, getProjects } from "@/lib/content";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CommandPalette } from "@/components/layout/command-palette";
+import { ChatWidget } from "@/components/chat-widget";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -75,6 +76,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <CommandPalette projects={projects} posts={posts} />
+        {/* The chat assistant only appears once CHAT_API_KEY is set (see README). */}
+        {process.env.CHAT_API_KEY && <ChatWidget />}
         <Analytics />
         <SpeedInsights />
       </body>

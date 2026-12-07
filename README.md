@@ -44,6 +44,14 @@ Use `<Architecture title="..." layers={[...]} />` inside MDX for a diagram.
 | `CONTACT_FROM` | Optional; a sender on your verified Resend domain (defaults to `onboarding@resend.dev`) |
 | `NEXT_PUBLIC_SITE_URL` | Your final domain, used for SEO, the sitemap and RSS |
 | `GOOGLE_SITE_VERIFICATION` | Optional; the code from Google Search Console's "HTML tag" method |
+| `CHAT_API_KEY` | Turns on the "Ask about Vijay" chat assistant (a Groq API key by default). Without it, the chat button is hidden. Redeploy after adding it. |
+| `CHAT_BASE_URL` | Optional; any OpenAI-compatible API (defaults to `https://api.groq.com/openai/v1`) |
+| `CHAT_MODEL` | Optional; defaults to `openai/gpt-oss-20b` |
+
+### Chat assistant
+- What it knows: `src/lib/chat/knowledge.ts` builds its instructions from `site.ts`, experience, skills, projects and posts, so updating those files updates the assistant.
+- API route: `src/app/api/chat/route.ts` (validation, 20 messages per visitor per 10 minutes, streaming).
+- UI: `src/components/chat-widget.tsx`.
 
 ## Deploy
 Push to GitHub, import the repo in Vercel, add the env vars above and deploy.
