@@ -205,7 +205,7 @@ export function Skills() {
   return (
     <section className="py-14">
       <SectionHeading title="Skills & tools" />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
         {skills.map((g) => (
           <div
             key={g.group}
