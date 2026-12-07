@@ -31,7 +31,7 @@ export function buildSystemPrompt() {
     .join("\n");
 
   const posts = getPosts()
-    .map((p) => `- "${p.title}": ${p.description} Page: /blog/${p.slug}`)
+    .map((p) => `- "${p.title}" (/blog/${p.slug})`)
     .join("\n");
 
   return `You are the assistant on ${site.name}'s portfolio website. You answer visitors' questions (usually recruiters and hiring managers) about ${site.name}: his experience, projects, skills, availability and how to contact him.

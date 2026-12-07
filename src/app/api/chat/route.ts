@@ -59,18 +59,25 @@ export async function POST(req: Request) {
     return text("Invalid request.", 400);
   }
 
-  const upstream = await fetch(`${BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      stream: true,
-      temperature: 0.3,
-      max_completion_tokens: 1024,
-      messages: [{ role: "system", content: buildSystemPrompt() }, ...body.messages],
-    }),
-    signal: req.signal,
-  }).catch(() => null);
+  const request = (extra: Record<string, unknown>) =>
+    fetch(`${BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: MODEL,
+        stream: true,
+        temperature: 0.3,
+        max_completion_tokens: 700,
+        messages: [{ role: "system", content: buildSystemPrompt() }, ...body.messages],
+        ...extra,
+      }),
+      signal: req.signal,
+    }).catch(() => null);
+
+  // Low reasoning effort keeps token use (and free-tier rate limits) down on
+  // reasoning models. If the provider or model rejects the field, retry without it.
+  let upstream = await request({ reasoning_effort: "low" });
+  if (upstream?.status === 400) upstream = await request({});
 
   if (!upstream || !upstream.ok || !upstream.body) {
     const busy = upstream?.status === 429;
