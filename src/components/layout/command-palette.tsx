@@ -73,7 +73,7 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
     return [
       { id: "home", label: "Home", group: "Pages", icon: icon(Home), run: go("/") },
       { id: "projects", label: "Projects", group: "Pages", icon: icon(FolderGit2), run: go("/projects") },
-      { id: "blog", label: "Blog", group: "Pages", icon: icon(FileText), run: go("/blog") },
+      { id: "blog", label: "Writing", group: "Pages", icon: icon(FileText), run: go("/blog") },
       { id: "about", label: "About", group: "Pages", icon: icon(User), run: go("/about") },
       { id: "contact", label: "Contact", group: "Pages", icon: icon(Mail), run: go("/contact") },
       ...projects.map((p) => ({
@@ -151,7 +151,7 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-md bg-accent px-4 py-2 font-mono text-sm text-accent-fg shadow-lg"
+          className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-md bg-fg px-4 py-2 text-sm text-bg shadow-lg"
         >
           {toast}
         </div>
@@ -165,7 +165,7 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-bg-elev shadow-2xl"
+            className="w-full max-w-lg overflow-hidden rounded-lg border border-border bg-bg-elev shadow-2xl"
             onMouseDown={(e) => e.stopPropagation()}
             onKeyDown={onKeyDown}
           >
@@ -178,13 +178,13 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
                   setQuery(e.target.value);
                   setActive(0);
                 }}
-                placeholder="Type a command or search…"
+                placeholder="Search pages, projects, posts…"
                 aria-label="Search commands"
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="cmdk-list"
                 aria-activedescendant={filtered[active] ? `cmdk-${active}` : undefined}
-                className="h-12 w-full bg-transparent font-mono text-sm outline-none placeholder:text-muted"
+                className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted"
               />
               <kbd className="rounded border border-border px-1.5 font-mono text-[10px] text-muted">
                 esc
@@ -192,8 +192,8 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
             </div>
             <ul id="cmdk-list" role="listbox" className="max-h-80 overflow-y-auto p-2">
               {filtered.length === 0 && (
-                <li className="px-3 py-6 text-center font-mono text-sm text-muted">
-                  command not found
+                <li className="px-3 py-6 text-center text-sm text-muted">
+                  No results
                 </li>
               )}
               {filtered.map((item, i) => {
@@ -202,7 +202,7 @@ export function CommandPalette({ projects, posts }: { projects: Entry[]; posts: 
                 return (
                   <li key={item.id} role="presentation">
                     {header && (
-                      <p className="px-3 pb-1 pt-2 font-mono text-[11px] uppercase tracking-wider text-muted">
+                      <p className="px-3 pb-1 pt-2 text-xs font-medium text-subtle">
                         {header}
                       </p>
                     )}

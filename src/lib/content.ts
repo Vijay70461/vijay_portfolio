@@ -70,10 +70,6 @@ export function getProject(slug: string): Project | undefined {
   return getProjects().find((p) => p.slug === slug);
 }
 
-export function getAllTags(): string[] {
-  return [...new Set(getProjects().flatMap((p) => p.tags))];
-}
-
 function readRaw(slug: string) {
   try {
     return fs.readFileSync(path.join(process.cwd(), "src/content/blog", `${slug}.mdx`), "utf8");

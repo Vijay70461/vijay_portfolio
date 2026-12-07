@@ -1,101 +1,98 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { GlowCard } from "@/components/effects";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Post, ProjectSummary } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 
 export function SectionHeading({
-  label,
   title,
   action,
 }: {
-  label: string;
-  title?: string;
+  title: string;
   action?: { href: string; text: string };
 }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-4">
-      <div>
-        <p className="font-mono text-sm text-muted">
-          <span className="text-accent">{"//"}</span> {label}
-        </p>
-        {title && <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>}
-      </div>
+    <div className="mb-8 flex items-baseline justify-between gap-4 border-b border-border pb-4">
+      <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">{title}</h2>
       {action && (
         <Link
           href={action.href}
-          className="group flex shrink-0 items-center gap-1 font-mono text-sm text-muted hover:text-accent"
+          className="group flex shrink-0 items-center gap-1 text-sm text-muted hover:text-fg"
         >
           {action.text}
-          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       )}
     </div>
   );
 }
 
-export function Tag({ children, active = false }: { children: ReactNode; active?: boolean }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs ${
-        active ? "border-accent bg-accent-soft text-fg" : "border-border text-muted"
-      }`}
-    >
-      {children}
-    </span>
-  );
+export function Tag({ children }: { children: ReactNode }) {
+  return <span className="text-xs text-subtle">{children}</span>;
 }
 
-export function PageHeader({ label, title, intro }: { label: string; title: string; intro?: ReactNode }) {
+/** Dot-separated list of tags, e.g. "React · NestJS · AWS". */
+export function TagLine({ tags, max }: { tags: readonly string[]; max?: number }) {
+  const shown = max ? tags.slice(0, max) : tags;
+  return <p className="text-sm text-subtle">{shown.join(" · ")}</p>;
+}
+
+export function PageHeader({ title, intro }: { title: string; intro?: ReactNode }) {
   return (
-    <header className="pb-10 pt-16 sm:pt-24">
-      <p className="font-mono text-sm text-muted">
-        <span className="text-accent">$</span> {label}
-      </p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-      {intro && <p className="mt-4 max-w-2xl text-lg text-muted">{intro}</p>}
+    <header className="pb-12 pt-16 sm:pt-24">
+      <h1 className="font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">{title}</h1>
+      {intro && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p>}
     </header>
   );
 }
 
-export function ProjectCard({ project, index }: { project: ProjectSummary; index: number }) {
+/** Editorial project row used on the home page and the projects list. */
+export function ProjectRow({ project }: { project: ProjectSummary }) {
   return (
-    <GlowCard className="h-full rounded-xl border border-border bg-bg-elev/70 transition-colors hover:border-accent/50">
-      <Link href={`/projects/${project.slug}`} className="flex h-full flex-col p-6">
-        <div className="flex items-center justify-between font-mono text-xs text-muted">
-          <span>{String(index + 1).padStart(2, "0")}</span>
-          <span>{project.period}</span>
+    <Link
+      href={`/projects/${project.slug}`}
+      className="group grid gap-2 border-b border-border py-7 sm:grid-cols-[1fr_auto] sm:gap-8"
+    >
+      <div>
+        <h3 className="text-xl font-medium tracking-tight transition-colors group-hover:text-accent">
+          {project.title}
+          <ArrowUpRight className="ml-1 inline size-4 -translate-y-0.5 opacity-0 transition-opacity group-hover:opacity-100" />
+        </h3>
+        <p className="mt-2 max-w-2xl leading-relaxed text-muted">{project.summary}</p>
+        <div className="mt-3">
+          <TagLine tags={project.tags} max={5} />
         </div>
-        <h3 className="mt-4 text-lg font-semibold tracking-tight">{project.title}</h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{project.summary}</p>
-        <div className="mt-5 flex flex-wrap gap-1.5">
-          {project.tags.slice(0, 4).map((t) => (
-            <Tag key={t}>{t}</Tag>
-          ))}
-        </div>
-        <p className="mt-5 flex items-center gap-1 font-mono text-xs text-accent">
-          read case study <ArrowUpRight className="size-3.5" />
-        </p>
-      </Link>
-    </GlowCard>
+      </div>
+      <p className="text-sm text-subtle sm:pt-1.5 sm:text-right">
+        {project.period}
+        <br className="hidden sm:block" />
+        <span className="sm:hidden"> · </span>
+        {project.role}
+      </p>
+    </Link>
   );
 }
 
-export function PostRow({ post }: { post: Pick<Post, "slug" | "title" | "description" | "date" | "readingTime"> }) {
+export function PostRow({
+  post,
+}: {
+  post: Pick<Post, "slug" | "title" | "description" | "date" | "readingTime">;
+}) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="group flex flex-col gap-1 border-b border-border py-5 sm:flex-row sm:items-baseline sm:gap-6"
+      className="group grid gap-1 border-b border-border py-6 sm:grid-cols-[120px_1fr] sm:gap-8"
     >
-      <time dateTime={post.date} className="w-28 shrink-0 font-mono text-xs text-muted">
+      <time dateTime={post.date} className="text-sm text-subtle sm:pt-0.5">
         {formatDate(post.date)}
       </time>
-      <div className="flex-1">
-        <h3 className="font-medium transition-colors group-hover:text-accent">{post.title}</h3>
-        <p className="mt-1 text-sm text-muted">{post.description}</p>
+      <div>
+        <h3 className="text-lg font-medium tracking-tight transition-colors group-hover:text-accent">
+          {post.title}
+        </h3>
+        <p className="mt-1.5 leading-relaxed text-muted">{post.description}</p>
+        <p className="mt-2 text-xs text-subtle">{post.readingTime} min read</p>
       </div>
-      <span className="font-mono text-xs text-muted">{post.readingTime} min</span>
     </Link>
   );
 }
@@ -113,9 +110,9 @@ export function ButtonLink({
 }) {
   const cls =
     variant === "primary"
-      ? "bg-accent text-accent-fg hover:opacity-90"
-      : "border border-border text-fg hover:border-accent";
-  const className = `inline-flex h-10 items-center gap-2 rounded-md px-4 font-mono text-sm font-medium transition ${cls}`;
+      ? "bg-fg text-bg hover:opacity-85"
+      : "border border-border text-fg hover:bg-accent-soft";
+  const className = `inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition ${cls}`;
   return external || href.startsWith("mailto:") || href.startsWith("tel:") || href.endsWith(".pdf") ? (
     <a href={href} className={className} target={external ? "_blank" : undefined} rel="noreferrer">
       {children}

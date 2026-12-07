@@ -1,40 +1,61 @@
-import { getPosts, getProjects } from "@/lib/content";
+import type { Metadata } from "next";
+import { getPosts, getProjects, toSummary } from "@/lib/content";
 import { site } from "@/data/site";
+import { JsonLd, pageMetadata } from "@/lib/seo";
 import {
   ContactCta,
   Experience,
-  FeaturedProjects,
   Hero,
   LatestPosts,
+  SelectedWork,
   Skills,
+  Testimonials,
 } from "@/components/sections/home";
+
+export const metadata: Metadata = pageMetadata({ path: "/", description: site.description });
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": `${site.url}/#person`,
   name: site.name,
   jobTitle: site.title,
+  description: site.description,
   email: `mailto:${site.email}`,
   telephone: site.phone,
   address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressCountry: "IN" },
   url: site.url,
   ...(site.photo ? { image: `${site.url}${site.photo}` } : {}),
+  worksFor: { "@type": "Organization", name: "Sigma Solve Ltd." },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Gujarat Technological University" },
+  knowsAbout: site.knowsAbout,
+  knowsLanguage: site.languages,
   sameAs: [site.socials.linkedin, site.socials.github].filter(Boolean),
 };
 
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.name,
+  url: site.url,
+  author: { "@id": `${site.url}/#person` },
+};
+
 export default function HomePage() {
-  const featured = getProjects().filter((p) => p.featured).slice(0, 3);
+  const featured = getProjects()
+    .filter((p) => p.featured)
+    .slice(0, 3)
+    .map(toSummary);
   const posts = getPosts().slice(0, 3);
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-      />
+      <JsonLd data={personJsonLd} />
+      <JsonLd data={websiteJsonLd} />
       <Hero />
-      <FeaturedProjects projects={featured} />
-      <Skills />
+      <SelectedWork projects={featured} />
       <Experience />
+      <Skills />
+      <Testimonials />
       <LatestPosts posts={posts} />
       <ContactCta />
     </>

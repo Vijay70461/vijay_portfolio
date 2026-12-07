@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { getProject, getProjects } from "@/lib/content";
-import { Tag } from "@/components/ui";
+import { site } from "@/data/site";
+import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { GithubIcon } from "@/components/icons";
 
 // Every real slug is prerendered by generateStaticParams; unknown slugs only 404.
@@ -17,12 +18,16 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) return {};
-  return {
-    title: project.title,
+  return pageMetadata({
+    path: `/projects/${slug}`,
+    title: `${project.title} (case study)`,
     description: project.summary,
-    openGraph: { title: project.title, description: project.summary, type: "article" },
-  };
+    type: "article",
+  });
 }
+
+const prose =
+  "prose prose-neutral max-w-none dark:prose-invert prose-headings:font-serif prose-headings:font-normal prose-headings:tracking-tight prose-h2:text-3xl prose-p:leading-relaxed prose-a:text-accent prose-strong:text-fg prose-li:my-1";
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
@@ -34,78 +39,88 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const { Content } = project;
 
   return (
-    <article className="pt-12 sm:pt-16">
-      <Link
-        href="/projects"
-        className="inline-flex items-center gap-1.5 font-mono text-sm text-muted hover:text-accent"
-      >
-        <ArrowLeft className="size-4" /> cd ../projects
+    <article className="pt-10 sm:pt-14">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Projects", path: "/projects" },
+          { name: project.title, path: `/projects/${slug}` },
+        ])}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CreativeWork",
+          name: project.title,
+          description: project.summary,
+          author: { "@type": "Person", name: site.name, url: site.url },
+          keywords: project.tags.join(", "),
+          url: `${site.url}/projects/${slug}`,
+        }}
+      />
+
+      <Link href="/projects" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
+        <ArrowLeft className="size-4" /> All projects
       </Link>
 
-      <header className="mt-8 border-b border-border pb-10">
-        <p className="font-mono text-sm text-muted">
-          <span className="text-accent">{"//"}</span> {project.status.toLowerCase()} · {project.period}
+      <header className="mt-10">
+        <p className="text-sm text-subtle">
+          {project.period} · {project.status}
         </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{project.title}</h1>
-        <p className="mt-4 max-w-3xl text-lg text-muted">{project.summary}</p>
+        <h1 className="mt-3 font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">
+          {project.title}
+        </h1>
+        <p className="mt-5 max-w-2xl text-xl leading-relaxed text-muted">{project.summary}</p>
 
-        <dl className="mt-8 grid gap-6 sm:grid-cols-[1fr_2fr]">
+        <dl className="mt-10 grid gap-x-8 gap-y-5 border-y border-border py-6 text-sm sm:grid-cols-3">
           <div>
-            <dt className="font-mono text-xs uppercase tracking-wider text-muted">Role</dt>
+            <dt className="text-subtle">Role</dt>
             <dd className="mt-1">{project.role}</dd>
           </div>
-          <div>
-            <dt className="font-mono text-xs uppercase tracking-wider text-muted">Stack</dt>
-            <dd className="mt-2 flex flex-wrap gap-1.5">
-              {project.tags.map((t) => (
-                <Tag key={t}>{t}</Tag>
-              ))}
+          <div className="sm:col-span-2">
+            <dt className="text-subtle">Stack</dt>
+            <dd className="mt-1 leading-relaxed">{project.tags.join(", ")}</dd>
+          </div>
+          <div className="sm:col-span-3">
+            <dt className="text-subtle">Key facts</dt>
+            <dd className="mt-1 leading-relaxed">
+              {project.highlights.map((h) => `${h.value} ${h.label}`).join(" · ")}
             </dd>
           </div>
         </dl>
 
-        <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border">
-          {project.highlights.map((h) => (
-            <div key={h.label} className="bg-bg px-4 py-4">
-              <dt className="sr-only">{h.label}</dt>
-              <dd>
-                <span className="block font-mono text-2xl font-semibold text-accent">{h.value}</span>
-                <span className="mt-1 block text-xs text-muted sm:text-sm">{h.label}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-
         {(project.repo || project.demo) && (
-          <div className="mt-6 flex gap-4 font-mono text-sm">
+          <div className="mt-6 flex gap-5 text-sm">
             {project.demo && (
-              <a href={project.demo} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-accent">
-                <ExternalLink className="size-4" /> live demo
+              <a href={project.demo} target="_blank" rel="noreferrer" className="link flex items-center gap-1.5">
+                <ExternalLink className="size-4" /> Live demo
               </a>
             )}
             {project.repo && (
-              <a href={project.repo} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-accent">
-                <GithubIcon className="size-4" /> source
+              <a href={project.repo} target="_blank" rel="noreferrer" className="link flex items-center gap-1.5">
+                <GithubIcon className="size-4" /> Source code
               </a>
             )}
           </div>
         )}
       </header>
 
-      <div className="prose prose-neutral mt-10 max-w-3xl dark:prose-invert prose-headings:tracking-tight prose-a:text-accent prose-strong:text-fg">
+      <div className={`${prose} mt-12`}>
         <Content />
       </div>
 
       {next && next.slug !== slug && (
         <Link
           href={`/projects/${next.slug}`}
-          className="group mt-16 flex items-center justify-between rounded-xl border border-border p-6 transition-colors hover:border-accent/60"
+          className="group mt-20 flex items-center justify-between border-t border-border pt-8"
         >
           <span>
-            <span className="block font-mono text-xs text-muted">next project</span>
-            <span className="mt-1 block text-lg font-semibold">{next.title}</span>
+            <span className="block text-sm text-subtle">Next project</span>
+            <span className="mt-1 block font-serif text-3xl tracking-tight transition-colors group-hover:text-accent">
+              {next.title}
+            </span>
           </span>
-          <ArrowRight className="size-5 text-accent transition-transform group-hover:translate-x-1" />
+          <ArrowRight className="size-6 text-muted transition-transform group-hover:translate-x-1" />
         </Link>
       )}
     </article>

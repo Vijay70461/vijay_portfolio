@@ -1,111 +1,135 @@
 import type { Metadata } from "next";
-import { Download, GraduationCap, Award, Languages } from "lucide-react";
+import { Download } from "lucide-react";
 import { site } from "@/data/site";
+import { education } from "@/data/experience";
+import { JsonLd, pageMetadata } from "@/lib/seo";
 import { Avatar } from "@/components/sections/home";
-import { ButtonLink, PageHeader, SectionHeading, Tag } from "@/components/ui";
+import { ButtonLink, SectionHeading } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/about",
   title: "About",
-  description: `About ${site.name}: background, how I work, and the tools I use.`,
-};
+  description:
+    "About Vijay Narola: full stack developer at Sigma Solve in Ahmedabad, India. Background, how I work, and answers to common questions.",
+});
 
-const values = [
+const principles = [
   {
     title: "Ship, then sharpen",
-    body: "I care about getting working software in front of people on time, then improving it with real feedback.",
+    body: "Working software in front of people beats a perfect plan. I'd rather release something small on time and improve it with real feedback.",
   },
   {
-    title: "Own the whole slice",
-    body: "I started on the frontend and grew into the backend, so I think in features, from the UI down to the queue and the database.",
+    title: "Own the whole feature",
+    body: "Having worked on both sides, I think in features: the screen, the API, the queue and the table behind it. Fewer handoffs, fewer surprises.",
   },
   {
-    title: "AI as a multiplier",
-    body: "I use Claude daily as a pair programmer for generating code, debugging and reviewing architecture. Clear design keeps it fast and safe.",
+    title: "AI as a multiplier, not a crutch",
+    body: "I use Claude every day for code generation, debugging and design reviews. It's only fast when the design is clear, so I put the thinking in first.",
   },
 ];
 
-const tools = ["VS Code", "Claude", "Postman", "Jira", "Docker", "Sentry", "GitHub", "Firebase"];
+const faq = [
+  {
+    q: "What kind of work does Vijay do?",
+    a: `Full stack web development. Frontends in React and Next.js, backends in NestJS and Node.js, deployed on AWS. Recent work includes multi-tenant SaaS platforms, real-time dashboards and AI-powered features.`,
+  },
+  {
+    q: "How much experience does Vijay have?",
+    a: "3+ years building production React and Next.js applications at Sigma Solve, and 6+ months of hands-on backend ownership, including designing 13 NestJS microservices on AWS.",
+  },
+  {
+    q: "Where is Vijay based?",
+    a: `${site.location} (IST, UTC+5:30).`,
+  },
+  {
+    q: "Is Vijay open to new roles?",
+    a: "Yes, I'm open to full stack and frontend roles. The quickest way to reach me is email.",
+  },
+  {
+    q: "How can I contact Vijay?",
+    a: `Email ${site.email}, call ${site.phone}, message me on LinkedIn, or use the contact form on this site.`,
+  },
+];
 
 export default function AboutPage() {
   return (
     <>
-      <PageHeader label="whoami" title="About me" />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }}
+      />
 
-      <div className="grid gap-10 md:grid-cols-[1fr_200px]">
-        <div className="space-y-5 text-lg leading-relaxed text-muted">
-          <p>
-            I&apos;m <strong className="text-fg">{site.name}</strong>, a software engineer in{" "}
-            {site.location}. For <strong className="text-fg">3+ years</strong> I&apos;ve built
-            production React and Next.js applications at Sigma Solve: AI-powered SaaS products, IoT
-            monitoring systems, healthcare platforms and logistics tools.
-          </p>
-          <p>
-            Over the last <strong className="text-fg">6+ months</strong> I&apos;ve moved into full
-            stack ownership. Most recently I designed and built{" "}
-            <strong className="text-fg">13 NestJS microservices</strong> for an enterprise
-            platform, connected through AWS SNS and SQS, with SES for email and S3 and Amplify for
-            storage and deploys.
-          </p>
-          <p>
-            I like products with real complexity: multi-tenant data, role-based access, real-time
-            updates, payments. I enjoy turning that complexity into interfaces that feel simple.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <ButtonLink href={site.resume}>
-              <Download className="size-4" /> download resume
-            </ButtonLink>
-            <ButtonLink href="/contact" variant="ghost">
-              get in touch
-            </ButtonLink>
-          </div>
+      <header className="grid gap-10 pb-12 pt-16 sm:grid-cols-[1fr_180px] sm:items-end sm:pt-24">
+        <h1 className="font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">
+          A bit about me
+        </h1>
+        <div className="order-first sm:order-none">
+          <Avatar size={160} />
         </div>
-        <div className="order-first md:order-none">
-          <Avatar size={200} />
-        </div>
+      </header>
+
+      <div className="max-w-2xl space-y-5 text-lg leading-relaxed">
+        <p>
+          I&apos;m {site.name}, a developer in {site.location}. I studied computer engineering at{" "}
+          {education.school} and joined Sigma Solve in 2023 as a frontend developer.
+        </p>
+        <p className="text-muted">
+          Most of my first three years went into React and Next.js: AI-powered SaaS products, IoT
+          monitoring dashboards, healthcare tools and a route planner for a US trucking company. I
+          got good at turning messy requirements (multi-tenant data, role-based access, payments,
+          live updates) into screens that feel simple.
+        </p>
+        <p className="text-muted">
+          In 2026 I moved into the backend. On the second phase of an enterprise platform I owned
+          the whole stack, including 13 NestJS microservices that communicate through AWS SNS and
+          SQS. It changed how I build frontends too: I now think about the queue and the database
+          before I draw the first screen.
+        </p>
+        {/* TODO(Vijay): add a line about life outside work: a hobby, sport, something you're learning. */}
+        <p className="text-muted">
+          I speak {site.languages.slice(0, -1).join(", ")} and {site.languages.at(-1)}.
+        </p>
       </div>
 
-      <section className="py-16">
-        <SectionHeading label="how I work" />
-        <div className="grid gap-5 md:grid-cols-3">
-          {values.map((v) => (
-            <div key={v.title} className="rounded-xl border border-border bg-bg-elev/70 p-6">
-              <h3 className="font-semibold">{v.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{v.body}</p>
+      <div className="mt-10 flex flex-wrap gap-3">
+        <ButtonLink href={site.resume}>
+          <Download className="size-4" /> Download resume
+        </ButtonLink>
+        <ButtonLink href="/contact" variant="ghost">
+          Get in touch
+        </ButtonLink>
+      </div>
+
+      <section className="pt-20">
+        <SectionHeading title="How I work" />
+        <div className="grid gap-8 sm:grid-cols-3">
+          {principles.map((p) => (
+            <div key={p.title}>
+              <h3 className="font-medium">{p.title}</h3>
+              <p className="mt-2 leading-relaxed text-muted">{p.body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="grid gap-8 py-8 md:grid-cols-3">
-        <div>
-          <h3 className="flex items-center gap-2 font-mono text-sm">
-            <GraduationCap className="size-4 text-accent" /> Education
-          </h3>
-          <p className="mt-3 font-medium">B.E. Computer Engineering</p>
-          <p className="text-sm text-muted">Gujarat Technological University · 2014–2019</p>
-        </div>
-        <div>
-          <h3 className="flex items-center gap-2 font-mono text-sm">
-            <Award className="size-4 text-accent" /> Recognition
-          </h3>
-          <p className="mt-3 font-medium">Consistent High Performer</p>
-          <p className="text-sm text-muted">
-            Sigma Solve · 2023–present. Mentored junior developers and consistently beat sprint goals.
-          </p>
-        </div>
-        <div>
-          <h3 className="flex items-center gap-2 font-mono text-sm">
-            <Languages className="size-4 text-accent" /> Languages
-          </h3>
-          <p className="mt-3 text-muted">{site.languages.join(" · ")}</p>
-        </div>
-      </section>
-
-      <section className="py-8">
-        <SectionHeading label="tools I use" />
-        <div className="flex flex-wrap gap-2">
-          {tools.map((t) => (
-            <Tag key={t}>{t}</Tag>
+      <section className="pt-20">
+        <SectionHeading title="Questions people ask" />
+        <div className="divide-y divide-border">
+          {faq.map((f) => (
+            <details key={f.q} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                {f.q}
+                <span className="text-xl leading-none text-subtle transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 max-w-2xl leading-relaxed text-muted">{f.a}</p>
+            </details>
           ))}
         </div>
       </section>

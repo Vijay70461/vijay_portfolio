@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { getPost, getPosts } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { site } from "@/data/site";
-import { Tag } from "@/components/ui";
+import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 // Every real slug is prerendered by generateStaticParams; unknown slugs only 404.
 export const instant = false;
@@ -18,68 +18,75 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
-  return {
+  return pageMetadata({
+    path: `/blog/${slug}`,
     title: post.title,
     description: post.description,
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      type: "article",
-      publishedTime: post.date,
-      authors: [site.name],
-    },
-  };
+    type: "article",
+    article: { publishedTime: post.date, tags: post.tags },
+  });
 }
+
+const prose =
+  "prose prose-neutral prose-lg max-w-none dark:prose-invert prose-headings:font-serif prose-headings:font-normal prose-headings:tracking-tight prose-headings:scroll-mt-24 prose-h2:text-3xl prose-p:leading-relaxed prose-a:text-accent prose-strong:text-fg";
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
   const { Content } = post;
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    author: { "@type": "Person", name: site.name },
-  };
+  const url = `${site.url}/blog/${slug}`;
 
   return (
-    <article className="pt-12 sm:pt-16">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Link href="/blog" className="inline-flex items-center gap-1.5 font-mono text-sm text-muted hover:text-accent">
-        <ArrowLeft className="size-4" /> cd ../blog
+    <article className="pt-10 sm:pt-14">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.description,
+          datePublished: post.date,
+          dateModified: post.date,
+          keywords: post.tags.join(", "),
+          url,
+          mainEntityOfPage: url,
+          image: `${url}/opengraph-image`,
+          author: { "@type": "Person", name: site.name, url: site.url },
+        }}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Writing", path: "/blog" },
+          { name: post.title, path: `/blog/${slug}` },
+        ])}
+      />
+
+      <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
+        <ArrowLeft className="size-4" /> All posts
       </Link>
 
-      <header className="mt-8 max-w-3xl">
-        <p className="font-mono text-sm text-muted">
-          <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingTime} min read
+      <header className="mt-10 max-w-3xl">
+        <p className="text-sm text-subtle">
+          <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingTime} min read ·{" "}
+          {post.tags.join(", ")}
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{post.title}</h1>
-        <p className="mt-4 text-lg text-muted">{post.description}</p>
-        <div className="mt-5 flex flex-wrap gap-1.5">
-          {post.tags.map((t) => (
-            <Tag key={t}>{t}</Tag>
-          ))}
-        </div>
+        <h1 className="mt-3 font-serif text-4xl leading-[1.1] tracking-tight sm:text-6xl">{post.title}</h1>
+        <p className="mt-5 text-xl leading-relaxed text-muted">{post.description}</p>
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_200px]">
-        <div className="prose prose-neutral max-w-3xl dark:prose-invert prose-headings:scroll-mt-20 prose-headings:tracking-tight prose-a:text-accent prose-strong:text-fg">
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_180px]">
+        <div className={prose}>
           <Content />
         </div>
         {post.toc.length > 1 && (
           <aside className="hidden lg:block">
-            <nav aria-label="Table of contents" className="sticky top-24 font-mono text-xs">
-              <p className="mb-3 text-muted">
-                <span className="text-accent">{"//"}</span> on this page
-              </p>
-              <ul className="space-y-2 border-l border-border">
+            <nav aria-label="Table of contents" className="sticky top-28 text-sm">
+              <p className="mb-3 font-medium">On this page</p>
+              <ul className="space-y-2">
                 {post.toc.map((h) => (
                   <li key={h.id}>
-                    <a href={`#${h.id}`} className="-ml-px block border-l border-transparent pl-3 text-muted hover:border-accent hover:text-fg">
+                    <a href={`#${h.id}`} className="text-muted hover:text-fg">
                       {h.text}
                     </a>
                   </li>
@@ -89,6 +96,22 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           </aside>
         )}
       </div>
+
+      <footer className="mt-16 flex items-center gap-4 border-t border-border pt-8">
+        <div className="text-sm">
+          <p>
+            Written by <Link href="/about" className="link font-medium">{site.name}</Link>, {site.title.toLowerCase()} in{" "}
+            {site.location}.
+          </p>
+          <p className="mt-1 text-muted">
+            Questions or corrections?{" "}
+            <a href={`mailto:${site.email}`} className="link text-fg">
+              Email me
+            </a>
+            .
+          </p>
+        </div>
+      </footer>
     </article>
   );
 }

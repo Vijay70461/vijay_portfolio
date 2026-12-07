@@ -17,7 +17,9 @@ npm run lint
 |---|---|
 | Name, title, contact, stats, photo, socials | `src/data/site.ts` |
 | Skills | `src/data/skills.ts` |
-| Experience timeline (`git log` style) | `src/data/experience.ts` |
+| Experience and education | `src/data/experience.ts` |
+| Testimonials (hidden until you add a real one) | `src/data/testimonials.ts` |
+| "Now" line, intro text | `src/data/site.ts` (`now`, `intro`) |
 | Project case studies | `src/content/projects/*.mdx` |
 | Blog posts | `src/content/blog/*.mdx` |
 | Content registry (add new MDX files here) | `src/lib/content.ts` |
@@ -41,6 +43,7 @@ Use `<Architecture title="..." layers={[...]} />` inside MDX for a diagram.
 | `CONTACT_TO` | Optional; defaults to the email in `site.ts` |
 | `CONTACT_FROM` | Optional; a sender on your verified Resend domain (defaults to `onboarding@resend.dev`) |
 | `NEXT_PUBLIC_SITE_URL` | Your final domain, used for SEO, the sitemap and RSS |
+| `GOOGLE_SITE_VERIFICATION` | Optional; the code from Google Search Console's "HTML tag" method |
 
 ## Deploy
 Push to GitHub, import the repo in Vercel, add the env vars above and deploy.
