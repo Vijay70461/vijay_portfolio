@@ -1,10 +1,10 @@
 export const meta = {
   title: "Enterprise Performance Management SaaS",
   summary:
-    "A multi-tenant platform that helps organizations turn strategy into tracked action, from React 19 UI to 13 event-driven NestJS microservices on AWS.",
+    "A multi-tenant platform that helps organizations turn strategy into tracked action, from React 19 UI and an AI agent layer to 13 event-driven NestJS microservices on AWS.",
   role: "Frontend Developer → Full Stack Owner",
   period: "Jan 2026 – Present",
-  tags: ["React 19", "NestJS", "PostgreSQL", "Prisma", "AWS", "pgvector"],
+  tags: ["React 19", "NestJS", "PostgreSQL", "Prisma", "AWS", "AI agents", "pgvector"],
   featured: true,
   status: "In progress",
   order: 1,
@@ -28,24 +28,42 @@ In **Phase 1** I owned the React frontend and contributed to the NestJS backend.
 - **A 5-level work hierarchy:** Group → Goal → Strategy → Initiative → Action Item, with roll-up progress at every level.
 - **Multi-tenancy with RBAC:** AWS Cognito authentication with tenant-scoped data and role-based permissions in both the UI and the API.
 - **Real-time updates:** WebSocket events keep dashboards current while teams update their work.
-- **An AI layer:** the Vercel AI SDK with **pgvector** produces executive summaries and semantic search across all work items.
+- **AI summaries (Phase 1):** the Vercel AI SDK with **pgvector** produces executive summaries and semantic search across all work items.
 - **An event-driven backend:** services communicate asynchronously through **SNS + SQS**, **SES** sends transactional and notification email, and **S3 + Amplify** handle files and deploys.
 - **Schema integrity:** shared Prisma models and consistent API contracts between the Phase 1 services and the 13 new ones.
+- **The Phase 2 web app:** I'm its main author (**253 of 280 commits**). It's a React 19 + Vite 8 + TypeScript single-page app with React Router 7, TanStack Query 5, Tailwind v4 and Base UI. Screens include Kanban (dnd-kit), Timeline, Cascade and a planning canvas (React Flow), an Item Console tile board, a roles matrix, approvals, triggers, a board view and a super-admin console. It has shipped through v1.15.
+
+## The AI layer
+
+- **An agent harness (team-built, I contributed):** a multi-tenant service between users and the models. An orchestrator plans each request, sends sub-tasks to data, workflow and insight agents in parallel, then combines their results. Tools live in a shared registry with room for MCP servers, an LLM gateway routes to **Claude** by default with OpenAI as failover, and every call is metered per tenant, agent and model against token budgets.
+- **What I added to it:** the Board view's AI read, status narrative drafts, a plan overview that rates delivery confidence, owner status drafted from an item's measured metrics, and a guardrail fix so the assistant stopped refusing valid workspace drafts.
+- **AI-derived metrics that replay for free:** the agent works out a metric once and returns a replayable derivation spec. Nightly runs replay that spec with **zero model calls** and regenerate it only once it's 30 days old. Inngest crons run each account's metrics in its local 1–4 a.m. window.
+- **The Ask assistant in the web app:** replies stream over server-sent events and render as markdown, with AI suggestions inside Quick Add and a collapsible insight card in the Item Console.
 
 <Architecture
-  title="phase 2: event-driven architecture"
+  title="phase 2: event-driven architecture with an AI agent layer"
   layers={[
-    { label: "client", nodes: ["React 19 + Vite", "Material-UI", "WebSocket client"] },
+    { label: "client", nodes: ["React 19 + Vite 8", "TanStack Query", "Socket.IO + SSE"] },
     { label: "edge / auth", nodes: ["AWS Amplify", "API Gateway", "Cognito (RBAC, tenants)"] },
-    { label: "services", nodes: ["13 NestJS microservices", "AI summaries (Vercel AI SDK)"], accent: true },
+    { label: "services", nodes: ["13 NestJS microservices", "AI metrics (Inngest)"] },
+    {
+      label: "ai layer",
+      nodes: ["Orchestrator + parallel agents", "Tool registry", "LLM gateway (Claude, OpenAI)", "Token budgets"],
+      accent: true,
+    },
     { label: "messaging", nodes: ["SNS topics", "SQS queues", "SES email"] },
     { label: "data", nodes: ["Aurora PostgreSQL", "Prisma ORM", "pgvector", "S3"] },
   ]}
 />
 
+## Running it in production
+
+- **Observability:** OpenTelemetry tracing through **HyperDX** across the services and the web app, with SQS polling and health-check noise filtered out, a live platform health page, and Sentry and New Relic for errors and performance.
+- **Code quality and security:** cleared **1,845 SonarQube maintainability issues** in the web app, and replaced backtracking regular expressions with linear scans to remove ReDoS risks.
+
 ## How I worked
 
-I built the whole Phase 2 codebase with **Claude as an AI pair programmer**. I used it for code generation, debugging and architecture reviews, which let one engineer deliver what would normally take a small team. Observability through Sentry and New Relic kept the new services honest in production.
+I built my part of Phase 2 with **Claude as an AI pair programmer**. I used it for code generation, debugging and architecture reviews, which let me cover both the frontend and the backend.
 
 ## Result
 

@@ -22,6 +22,14 @@ export const experience: Role[] = [
     milestones: [
       {
         period: "2026",
+        text: "Added AI features to a multi-tenant agent harness on Claude: the board AI read, status narratives, delivery-confidence overviews, and AI-derived metrics that replay nightly with zero model calls.",
+      },
+      {
+        period: "2026",
+        text: "Main author of the Phase 2 web app (React 19, Vite, TanStack Query). Added OpenTelemetry tracing with HyperDX and cleared 1,845 SonarQube issues, including ReDoS fixes.",
+      },
+      {
+        period: "2026",
         text: `Took full-stack ownership of Phase 2 of an enterprise SaaS platform: designed and built ${profile.microservices} NestJS microservices, with SNS/SQS messaging, SES email, and S3 + Amplify for files and deploys.`,
       },
       {

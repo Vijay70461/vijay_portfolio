@@ -22,6 +22,7 @@ export const skills = [
     items: [
       "React 19",
       "Next.js 14/15",
+      "Vite",
       "TypeScript",
       "JavaScript ES6+",
       "TailwindCSS",
@@ -31,6 +32,8 @@ export const skills = [
       "Material-UI",
       "Shadcn UI",
       "Radix UI",
+      "Base UI",
+      "React Flow",
     ],
   },
   {
@@ -44,7 +47,20 @@ export const skills = [
   },
   {
     group: "Cloud / DevOps",
-    items: ["AWS S3", "Amplify", "Cognito", "API Gateway", "SNS", "SQS", "SES", "Docker", "Git"],
+    items: [
+      "AWS S3",
+      "Amplify",
+      "Cognito",
+      "API Gateway",
+      "SNS",
+      "SQS",
+      "SES",
+      "Docker",
+      "Git",
+      "OpenTelemetry",
+      "HyperDX",
+      "SonarQube",
+    ],
   },
   {
     group: "Integrations",
