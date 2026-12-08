@@ -1,0 +1,336 @@
+<!doctype html>
+<!--
+  Source of public/resume.pdf. After editing, regenerate it in PowerShell from the repo root:
+  & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --user-data-dir="$env:TEMP\resume-chrome" --print-to-pdf="$PWD\public\resume.pdf" "$PWD\resume\resume.html"
+  The separate --user-data-dir keeps Chrome from attaching to an open browser window (it then writes nothing).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Vijay Narola – AI-Augmented Full Stack Developer</title>
+    <meta name="author" content="Vijay Narola" />
+    <style>
+      @page {
+        size: A4;
+        margin: 13mm 15mm 13mm 15mm;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", Calibri, Arial, sans-serif;
+        font-size: 9.6pt;
+        line-height: 1.38;
+        color: #1d2430;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      header {
+        text-align: center;
+        padding-bottom: 7pt;
+        border-bottom: 1.4pt solid #1f3a5f;
+      }
+      h1 {
+        font-size: 21pt;
+        letter-spacing: 1.5pt;
+        color: #1f3a5f;
+        font-weight: 700;
+      }
+      .headline {
+        font-size: 11pt;
+        font-weight: 600;
+        margin-top: 1pt;
+      }
+      .headline .stack {
+        font-weight: 400;
+        color: #4a5566;
+      }
+      .contact {
+        font-size: 8.8pt;
+        color: #4a5566;
+        margin-top: 3pt;
+      }
+      .contact span + span::before {
+        content: "·";
+        margin: 0 5pt;
+        color: #9aa3af;
+      }
+      h2 {
+        font-size: 10.2pt;
+        letter-spacing: 1pt;
+        text-transform: uppercase;
+        color: #1f3a5f;
+        margin: 10pt 0 4pt;
+        padding-bottom: 1.5pt;
+        border-bottom: 0.6pt solid #c9d1dc;
+      }
+      p.summary {
+        text-align: justify;
+      }
+      .skills {
+        display: grid;
+        grid-template-columns: 42mm 1fr;
+        row-gap: 1.6pt;
+      }
+      .skills dt {
+        font-weight: 600;
+      }
+      .skills dt.ai,
+      .skills dt.ai + dd {
+        color: #1f3a5f;
+      }
+      .item {
+        margin-top: 6pt;
+      }
+      .row,
+      .meta {
+        break-after: avoid;
+      }
+      li {
+        break-inside: avoid;
+      }
+      .item:first-of-type {
+        margin-top: 0;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10pt;
+      }
+      .row .title {
+        font-weight: 700;
+        font-size: 10pt;
+      }
+      .row .date {
+        font-size: 8.8pt;
+        color: #4a5566;
+        white-space: nowrap;
+      }
+      .meta {
+        font-size: 8.8pt;
+        color: #4a5566;
+      }
+      .meta b {
+        color: #1d2430;
+        font-weight: 600;
+      }
+      ul {
+        margin: 2pt 0 0 13pt;
+      }
+      li {
+        margin-top: 1.2pt;
+        padding-left: 1pt;
+      }
+      .note {
+        font-size: 8.4pt;
+        color: #6b7480;
+        font-style: italic;
+        margin: -1pt 0 4pt;
+      }
+      .two {
+        display: flex;
+        gap: 18pt;
+      }
+      .two > div {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>VIJAY NAROLA</h1>
+      <div class="headline">
+        AI-Augmented Full Stack Developer <span class="stack">· React, Next.js, NestJS, AWS</span>
+      </div>
+      <div class="contact">
+        <span>Ahmedabad, India</span>
+        <span><a href="tel:+917046178392">+91 70461 78392</a></span>
+        <span><a href="mailto:vijayjnarola@gmail.com">vijayjnarola@gmail.com</a></span>
+      </div>
+      <div class="contact">
+        <span><a href="https://vijaynarola.vercel.app">vijaynarola.vercel.app</a></span>
+        <span
+          ><a href="https://www.linkedin.com/in/vijay-narola-6292a4260">linkedin.com/in/vijay-narola-6292a4260</a></span
+        >
+        <span><a href="https://github.com/Vijay70461">github.com/Vijay70461</a></span>
+      </div>
+    </header>
+
+    <h2>Summary</h2>
+    <p class="summary">
+      Full stack developer with 3.5+ years building production web apps in React and Next.js, and 1.5+ years on the
+      backend with NestJS and Node.js on AWS. Shipped 8+ products, from AI-powered SaaS to real-time IoT dashboards, and
+      most recently designed and built 13 event-driven NestJS microservices end to end. I work AI-first, using Claude
+      Code, Cursor and Copilot for code generation, debugging and design reviews, and I build AI features too: streaming
+      LLM chat, RAG and semantic search with pgvector, and tool-calling agents.
+    </p>
+
+    <h2>Skills</h2>
+    <dl class="skills">
+      <dt class="ai">AI engineering</dt>
+      <dd>
+        Vercel AI SDK, RAG, pgvector semantic search, streaming LLM UIs, tool calling &amp; agents, MCP, prompt design
+        &amp; evals
+      </dd>
+      <dt class="ai">AI-augmented workflow</dt>
+      <dd>Claude Code, Cursor, GitHub Copilot for code generation, debugging and architecture reviews</dd>
+      <dt>Frontend</dt>
+      <dd>
+        React 19, Next.js 14/15, TypeScript, JavaScript (ES6+), TailwindCSS, Redux Toolkit, Zustand, TanStack Query,
+        Material-UI, shadcn/ui, Radix UI
+      </dd>
+      <dt>Backend</dt>
+      <dd>Node.js, NestJS, Express.js, REST APIs, WebSocket / Socket.IO, JWT auth, event-driven microservices</dd>
+      <dt>Data</dt>
+      <dd>PostgreSQL, MySQL, MongoDB, Prisma ORM, pgvector</dd>
+      <dt>Cloud / DevOps</dt>
+      <dd>AWS (S3, Amplify, Cognito, API Gateway, SNS, SQS, SES), Docker, Git</dd>
+      <dt>Integrations</dt>
+      <dd>Stripe, Clerk, Firebase, Sentry, Google Maps API</dd>
+    </dl>
+
+    <h2>Experience</h2>
+    <div class="item">
+      <div class="row">
+        <span class="title">Sigma Solve Ltd. · Software Engineer</span
+        ><span class="date">Feb 2023 – Present · Ahmedabad, India</span>
+      </div>
+      <ul>
+        <li>
+          Delivered 8+ production apps across AI SaaS, healthcare IoT, logistics and enterprise platforms. Started on
+          the frontend and now own features end to end, from React UI to NestJS services on AWS.
+        </li>
+        <li>
+          Recognized as a Consistent High Performer. Mentor junior developers and work in Agile sprints with product
+          managers, designers and QA.
+        </li>
+      </ul>
+    </div>
+
+    <h2>Projects</h2>
+    <p class="note">Client work at Sigma Solve. Client names withheld.</p>
+
+    <div class="item">
+      <div class="row">
+        <span class="title">Enterprise Performance Management SaaS</span><span class="date">Jan 2026 – Present</span>
+      </div>
+      <div class="meta">
+        <b>Frontend Developer → Full Stack Owner</b> · React 19, TypeScript, NestJS, PostgreSQL, Prisma, AWS, pgvector
+      </div>
+      <ul>
+        <li>
+          Phase 2: took full-stack ownership and designed and built 13 NestJS microservices, with event-driven messaging
+          over AWS SNS and SQS, SES for email, and S3 and Amplify for files and deploys.
+        </li>
+        <li>
+          Kept API contracts and Prisma schemas consistent between the existing Phase 1 services and the 13 new ones.
+        </li>
+        <li>
+          Phase 1: built the React 19 frontend for a multi-tenant platform with a 5-level work hierarchy (Group → Goal →
+          Strategy → Initiative → Action Item), AWS Cognito auth, role-based access control and real-time updates.
+        </li>
+        <li>
+          Contributed to the AI layer: executive summaries and semantic search with the Vercel AI SDK and pgvector.
+        </li>
+        <li>
+          Built the whole Phase 2 codebase AI-first, with Claude as a pair programmer for code generation, debugging and
+          architecture reviews.
+        </li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="row">
+        <span class="title">AI Pet-Training Platform</span><span class="date">Jun 2025 – Dec 2025</span>
+      </div>
+      <div class="meta"><b>Frontend Developer (Next.js)</b> · Next.js 15, TypeScript, WebSocket, Stripe, Clerk</div>
+      <ul>
+        <li>
+          Built a streaming AI chat assistant over WebSockets that accepts text, photos and video, renders markdown
+          replies and recommends courses from the conversation.
+        </li>
+        <li>
+          Built onboarding with behavioral questionnaires that feed AI-curated course recommendations, with several pets
+          per account.
+        </li>
+        <li>
+          Integrated the full Stripe subscription lifecycle: tiered plans, pause and resume, tax by ZIP code, card
+          management, payment history and referrals.
+        </li>
+        <li>Built course playback, homework, achievement badges and a progress dashboard.</li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="row">
+        <span class="title">Healthcare IoT Monitoring Platform</span><span class="date">Jan 2025 – Aug 2025</span>
+      </div>
+      <div class="meta"><b>Frontend Developer (Next.js)</b> · Next.js 14, Socket.IO, Firebase, Stripe</div>
+      <ul>
+        <li>
+          Built real-time dashboards for connected medical devices: live Socket.IO streams, four alert types (geofence,
+          motion, temperature, hotspot), escalation and resolution tracking.
+        </li>
+        <li>
+          Built role-based screens for three admin roles, subscription management, audit logs and staff
+          check-in/check-out, with Firebase push notifications for critical alerts.
+        </li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="row">
+        <span class="title">Freight Route Planning System</span><span class="date">Mar 2024 – Oct 2024</span>
+      </div>
+      <div class="meta"><b>Frontend Developer (React)</b> · React, Google Maps API</div>
+      <ul>
+        <li>
+          Built route planning on Google Maps for US trucking: multi-stop optimization across states, live vehicle
+          tracking, and a fleet dashboard that helped cut logistics costs by 15%.
+        </li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="row"><span class="title">Freight Brokerage Platform</span><span class="date">2023</span></div>
+      <div class="meta"><b>Frontend Developer (Next.js)</b> · Next.js, React</div>
+      <ul>
+        <li>Built the carrier and shipper portals in Next.js for a freight brokerage.</li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="row">
+        <span class="title"
+          >Portfolio with AI Assistant · <a href="https://vijaynarola.vercel.app">vijaynarola.vercel.app</a></span
+        ><span class="date">Personal</span>
+      </div>
+      <div class="meta"><b>Full Stack</b> · Next.js 16, TypeScript, MDX, LLM API, Vercel</div>
+      <ul>
+        <li>
+          Built and deployed my portfolio with an AI chat assistant that answers from the site's own data, links only to
+          pages that exist and enforces request limits. Built AI-first with Claude Code.
+        </li>
+      </ul>
+    </div>
+
+    <div class="two">
+      <div>
+        <h2>Education</h2>
+        <div class="row">
+          <span class="title">B.E. in Computer Engineering</span><span class="date">2014 – 2019</span>
+        </div>
+        <div class="meta">Gujarat Technological University (GTU)</div>
+      </div>
+      <div>
+        <h2>Languages</h2>
+        <div>English · Hindi · Gujarati</div>
+      </div>
+    </div>
+  </body>
+</html>
