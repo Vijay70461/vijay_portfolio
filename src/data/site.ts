@@ -63,7 +63,9 @@ export const site = {
   email: "vijayjnarola@gmail.com",
   phone: "+91 70461 78392",
   phoneHref: "tel:+917046178392",
-  resume: "/resume.pdf",
+  resume: "/vijay-narola-resume.pdf",
+  // Name the file gets when downloaded. The old /resume.pdf URL redirects here (next.config.ts).
+  resumeFileName: "Vijay-Narola-Resume.pdf",
   // Path to a photo in /public, or null to show the initials instead.
   photo: "/images/vijay.webp" as string | null,
   socials: {

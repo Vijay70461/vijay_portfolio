@@ -35,7 +35,18 @@ const nextConfig: NextConfig = {
   // experience) are the same on every page and in the chat assistant until the next deploy.
   env: { BUILD_DATE: new Date().toISOString() },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Saving the resume from the browser viewer keeps a readable name. Keep in sync with site.resume.
+      {
+        source: "/vijay-narola-resume.pdf",
+        headers: [{ key: "Content-Disposition", value: `inline; filename="Vijay-Narola-Resume.pdf"` }],
+      },
+    ];
+  },
+  async redirects() {
+    // Old resume URL, still in links shared before the rename.
+    return [{ source: "/resume.pdf", destination: "/vijay-narola-resume.pdf", permanent: true }];
   },
   cacheComponents: true,
   partialPrefetching: true,

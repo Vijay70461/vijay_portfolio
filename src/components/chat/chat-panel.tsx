@@ -26,7 +26,7 @@ const EMAIL = /^[\w.+-]+@[\w-]+\.[\w.]+$/;
  * Only pages that exist become links, so a slug the model made up stays plain text.
  */
 function renderRich(text: string, pages: ReadonlySet<string>): ReactNode[] {
-  // Any lowercase path ("/contact", "/blog/some-post", "/resume.pdf"); `pages` decides which become links.
+  // Any lowercase path ("/contact", "/blog/some-post", "/vijay-narola-resume.pdf"); `pages` decides which become links.
   const pattern = /(\*\*[^*]+\*\*|https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+|\/[a-z0-9]+(?:[/-][a-z0-9]+)*(?:\.pdf)?)/g;
   return text.split(pattern).map((part, i) => {
     if (!part) return null;
