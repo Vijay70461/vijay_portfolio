@@ -14,6 +14,7 @@ import { Footer } from "@/components/layout/footer";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { ChatWidget } from "@/components/chat/chat-widget";
 import { ErrorReporter } from "@/components/error-reporter";
+import { AppReady } from "@/components/app-ready";
 import { palette } from "@/lib/palette";
 import { defaultTitle, titleTemplate } from "@/lib/seo";
 
@@ -43,7 +44,6 @@ export const metadata: Metadata = {
   alternates: {
     types: { "application/rss+xml": "/rss.xml" },
   },
-  // Set GOOGLE_SITE_VERIFICATION in Vercel with the code from Google Search Console.
   verification: env.GOOGLE_SITE_VERIFICATION ? { google: env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
@@ -91,9 +91,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <CommandPalette projects={projects} posts={posts} />
-        {/* The chat assistant only appears once CHAT_API_KEY is set (see README). */}
         {chatEnabled && <ChatWidget pages={chatPages} />}
         <ErrorReporter />
+        <AppReady />
         <Analytics />
         <SpeedInsights />
       </body>

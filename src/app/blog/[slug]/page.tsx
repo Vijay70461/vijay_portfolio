@@ -108,7 +108,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
             <Link href="/about" className="link font-medium">
               {site.name}
             </Link>
-            , {site.title.toLowerCase()} in {site.location}.
+            , {site.title} in {site.location}.
           </p>
           <p className="mt-1 text-muted">
             Questions or corrections?{" "}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { handleFromUrl, site } from "@/data/site";
+import { contactLinks, profile, site } from "@/data/site";
+import { linkProps } from "@/lib/link-props";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui";
 import { ContactForm } from "@/components/contact-form";
@@ -11,35 +12,21 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function ContactPage() {
-  const links = [
-    { label: "Email", value: site.email, href: `mailto:${site.email}` },
-    { label: "Phone", value: site.phone, href: site.phoneHref },
-    { label: "LinkedIn", value: handleFromUrl(site.socials.linkedin), href: site.socials.linkedin },
-    ...(site.socials.github
-      ? [{ label: "GitHub", value: handleFromUrl(site.socials.github), href: site.socials.github }]
-      : []),
-  ];
-
   return (
     <>
       <PageHeader
         title="Get in touch"
-        intro="Hiring for a full stack or frontend role, or have a product in mind? Write to me here or use any of the details on the right."
+        intro={`${profile.openTo ? `Hiring for ${profile.openTo}, or have` : "Have"} a product in mind? Write to me here or use any of the details on the right.`}
       />
       <div className="grid gap-14 md:grid-cols-[1fr_240px]">
         <ContactForm />
         <aside>
           <dl className="space-y-5 text-sm">
-            {links.map((l) => (
-              <div key={l.label}>
+            {contactLinks.map((l) => (
+              <div key={l.id}>
                 <dt className="text-subtle">{l.label}</dt>
                 <dd className="mt-0.5">
-                  <a
-                    href={l.href}
-                    target={l.href.startsWith("http") ? "_blank" : undefined}
-                    rel="noreferrer"
-                    className="link"
-                  >
+                  <a {...linkProps(l.href)} className="link">
                     {l.value}
                   </a>
                 </dd>

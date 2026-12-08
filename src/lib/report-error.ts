@@ -7,7 +7,7 @@ let sent = 0;
 const MAX_REPORTS = 5;
 
 export function reportError(error: unknown, source: string) {
-  if (sent >= MAX_REPORTS || typeof window === "undefined") return;
+  if (sent >= MAX_REPORTS) return;
   sent += 1;
   const err = error instanceof globalThis.Error ? error : null;
   const payload = JSON.stringify({

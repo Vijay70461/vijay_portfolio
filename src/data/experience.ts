@@ -1,6 +1,6 @@
 import { profile, site } from "@/data/site";
 
-export type Milestone = { period: string; text: string };
+type Milestone = { period: string; text: string };
 
 export type Role = {
   company: string;

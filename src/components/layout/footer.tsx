@@ -1,11 +1,10 @@
-import { site } from "@/data/site";
+import { contactLinks, site } from "@/data/site";
+import { linkProps } from "@/lib/link-props";
 
 export function Footer() {
   const links = [
-    { label: "Email", href: `mailto:${site.email}` },
-    { label: site.phone, href: site.phoneHref },
-    { label: "LinkedIn", href: site.socials.linkedin },
-    ...(site.socials.github ? [{ label: "GitHub", href: site.socials.github }] : []),
+    // The phone number is shown as itself; the others by name.
+    ...contactLinks.map((l) => ({ label: l.id === "phone" ? l.value : l.label, href: l.href })),
     { label: "Resume", href: site.resume },
   ];
   return (
@@ -15,17 +14,9 @@ export function Footer() {
           © {site.name}. Designed and built in {site.city}.
         </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
-          {/* All external, mailto:, tel: or a file, so plain links (no client navigation). */}
           {links.map((l) => (
-            <li key={l.label}>
-              <a
-                href={l.href}
-                target={l.href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
-                // The resume downloads, as it does everywhere else on the site.
-                download={l.href.endsWith(".pdf") ? "" : undefined}
-                className="link hover:text-fg"
-              >
+            <li key={l.href}>
+              <a {...linkProps(l.href)} className="link hover:text-fg">
                 {l.label}
               </a>
             </li>

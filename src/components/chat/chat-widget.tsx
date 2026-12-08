@@ -11,7 +11,6 @@ const ChatPanel = dynamic(() => import("./chat-panel").then((m) => m.ChatPanel),
 
 const PANEL_ID = "chat-panel";
 
-/** `pages`: every page path on the site, so the assistant only links to pages that exist. */
 export function ChatWidget({ pages }: { pages: string[] }) {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);

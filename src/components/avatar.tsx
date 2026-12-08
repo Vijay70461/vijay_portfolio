@@ -33,21 +33,11 @@ export function ProfileImage({
   );
 }
 
-/** Square profile photo. */
-export function Avatar({
-  size = 112,
-  rounded = "full",
-  preload = false,
-}: {
-  size?: number;
-  rounded?: "full" | "xl";
-  preload?: boolean;
-}) {
-  const shape = rounded === "full" ? "rounded-full" : "rounded-2xl";
+export function Avatar({ size, preload }: { size: number; preload?: boolean }) {
   return (
     <div
       style={{ width: size, height: size }}
-      className={`relative shrink-0 overflow-hidden ${shape} border border-border bg-gradient-to-b from-accent-soft to-bg-elev`}
+      className="relative shrink-0 overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-accent-soft to-bg-elev"
     >
       <ProfileImage sizes={`${size}px`} preload={preload} />
     </div>

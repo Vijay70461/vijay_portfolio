@@ -1,9 +1,14 @@
+import { monthYear, parseIsoDate } from "@/lib/format";
+
 /**
  * Facts that appear in several places (the home page, About, skills, the chat
  * assistant, JSON-LD). Change them here and every page follows.
  */
+
 /** First day of professional work (joined as a frontend developer). */
 const STARTED = "2023-02-01";
+/** When backend work started alongside frontend (month precision). */
+const BACKEND_STARTED = "2025-06-01";
 
 /**
  * Whole years and tenths from `isoDate` to the build date, rounded down: "3.8".
@@ -13,22 +18,14 @@ const STARTED = "2023-02-01";
  */
 function yearsSince(isoDate: string) {
   const now = Date.parse(process.env.BUILD_DATE ?? "") || Date.now();
-  const years = (now - Date.parse(`${isoDate}T00:00:00Z`)) / (365.25 * 24 * 60 * 60 * 1000);
+  const years = (now - parseIsoDate(isoDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000);
   return (Math.floor(years * 10) / 10).toFixed(1);
 }
 
-/** "February 2023" (long) or "Feb 2023" (short) from a YYYY-MM-DD date, the same on every server. */
-function monthYear(isoDate: string, month: "long" | "short") {
-  return new Intl.DateTimeFormat("en-US", { month, year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${isoDate}T00:00:00Z`),
-  );
-}
-
 export const profile = {
-  /** Frontend work since the start date. */
   frontendYears: yearsSince(STARTED),
-  /** Typed by hand: update when it changes (or replace with yearsSince(<backend start date>)). */
-  backendYears: "1.6+",
+  /** Backend work since BACKEND_STARTED (overlaps the frontend years). */
+  backendYears: yearsSince(BACKEND_STARTED),
   /** First day of professional work, written out for people: "February 2023" and "Feb 2023". */
   startedOn: monthYear(STARTED, "long"),
   startedShort: monthYear(STARTED, "short"),
@@ -42,7 +39,6 @@ export const profile = {
   openToShort: "full stack and frontend",
 } as const;
 
-// Used in more than one field below.
 const NAME = "Vijay Narola";
 const LOCATION = "Ahmedabad, India";
 const STACK = "React, Next.js, NestJS and AWS";
@@ -51,10 +47,10 @@ export const site = {
   name: NAME,
   shortName: "Vijay",
   initials: "VN",
-  title: "Full Stack Developer",
+  title: "AI-Augmented Full Stack Developer",
   stack: STACK,
-  description: `${NAME} is a full stack developer in ${LOCATION}, building production web apps with ${STACK}. ${profile.frontendYears} years in frontend, ${profile.backendYears} years in backend, ${profile.shippedProducts} shipped products.`,
-  intro: `I build web products end to end. At ${profile.company} I've spent ${profile.frontendYears} years shipping the frontends of ${profile.shippedProducts} production apps in React and Next.js, and the last ${profile.backendYears} years working on the backend too, most recently designing ${profile.microservices} NestJS services that talk to each other over AWS SNS and SQS.`,
+  description: `${NAME} is an AI-augmented full stack developer in ${LOCATION}, building production web apps and AI features with ${STACK}. ${profile.frontendYears} years in frontend, ${profile.backendYears} years in backend, ${profile.shippedProducts} shipped products.`,
+  intro: `I build web products end to end. At ${profile.company} I've spent ${profile.frontendYears} years shipping the frontends of ${profile.shippedProducts} production apps in React and Next.js, and the last ${profile.backendYears} years working on the backend too, most recently designing ${profile.microservices} NestJS services that talk to each other over AWS SNS and SQS. I work AI-first with Claude Code, Cursor and Copilot, and I build AI features too: streaming LLM chat, RAG over pgvector and tool-calling agents.`,
   now: {
     text: "Extending a multi-tenant performance-management platform: React 19 on the front, NestJS services on AWS behind it.",
     updated: "Dec 2026",
@@ -89,6 +85,28 @@ export const site = {
   ],
 } as const;
 
+export type ContactLinkId = "email" | "phone" | "linkedin" | "github";
+
+/** Ways to reach you, shared by the hero, the contact page and the footer. */
+export const contactLinks: {
+  id: ContactLinkId;
+  label: string;
+  value: string;
+  href: string;
+}[] = [
+  { id: "email", label: "Email", value: site.email, href: `mailto:${site.email}` },
+  { id: "phone", label: "Phone", value: site.phone, href: site.phoneHref },
+  {
+    id: "linkedin",
+    label: "LinkedIn",
+    value: handleFromUrl(site.socials.linkedin),
+    href: site.socials.linkedin,
+  },
+  ...(site.socials.github
+    ? [{ id: "github" as const, label: "GitHub", value: handleFromUrl(site.socials.github), href: site.socials.github }]
+    : []),
+];
+
 /**
  * The site's top-level pages: the one list behind the navbar, the sitemap, the
  * command palette and the 404 page. `keywords` are extra search words for the palette.
@@ -108,10 +126,9 @@ export function pageLabel(href: PageHref): string {
   return pages.find((p) => p.href === href)!.label;
 }
 
-/** The pages shown in the navbar. */
 export const nav = pages.filter((p) => p.inNav);
 
 /** "vijay-narola-6292a4260" from a profile URL, for display. */
-export function handleFromUrl(url: string) {
+function handleFromUrl(url: string) {
   return new URL(url).pathname.replace(/^\/(in\/)?|\/$/g, "");
 }

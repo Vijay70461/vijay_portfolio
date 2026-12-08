@@ -47,8 +47,8 @@ const postMetaSchema = z.object({
   draft: z.boolean().optional(),
 });
 
-export type ProjectMeta = z.infer<typeof projectMetaSchema>;
-export type PostMeta = z.infer<typeof postMetaSchema>;
+type ProjectMeta = z.infer<typeof projectMetaSchema>;
+type PostMeta = z.infer<typeof postMetaSchema>;
 
 type RawModule = { default?: unknown; meta?: unknown };
 
@@ -91,7 +91,7 @@ const postEntries = load(
 );
 
 export type Project = ProjectMeta & { slug: string; Content: ComponentType };
-export type PostSummary = PostMeta & { slug: string };
+type PostSummary = PostMeta & { slug: string };
 export type Post = PostSummary & {
   Content: ComponentType;
   readingTime: number;

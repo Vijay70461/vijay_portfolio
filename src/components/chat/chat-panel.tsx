@@ -5,6 +5,7 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { ArrowUp, RotateCcw, Square, X } from "lucide-react";
 import { profile, site } from "@/data/site";
 import { MAX_MESSAGES, MAX_QUESTION_CHARS, MAX_REPLY_CHARS, MAX_TOTAL_CHARS } from "@/lib/chat/limits";
+import { linkProps } from "@/lib/link-props";
 
 /** `error` marks fallback text we showed ourselves; it is never sent back to the model. */
 type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
@@ -25,8 +26,8 @@ const EMAIL = /^[\w.+-]+@[\w-]+\.[\w.]+$/;
  * Only pages that exist become links, so a slug the model made up stays plain text.
  */
 function renderRich(text: string, pages: ReadonlySet<string>): ReactNode[] {
-  const pattern =
-    /(\*\*[^*]+\*\*|https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+|\/(?:projects|blog)\/[a-z0-9-]+|\/(?:projects|blog|about|contact)\b|\/resume\.pdf)/g;
+  // Any lowercase path ("/contact", "/blog/some-post", "/resume.pdf"); `pages` decides which become links.
+  const pattern = /(\*\*[^*]+\*\*|https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+|\/[a-z0-9]+(?:[/-][a-z0-9]+)*(?:\.pdf)?)/g;
   return text.split(pattern).map((part, i) => {
     if (!part) return null;
     if (part.startsWith("**") && part.endsWith("**")) {
@@ -36,26 +37,20 @@ function renderRich(text: string, pages: ReadonlySet<string>): ReactNode[] {
       // The pattern can swallow sentence punctuation; keep it outside the link.
       const value = part.replace(/[.,]+$/, "");
       const trailing = part.slice(value.length);
-      const isUrl = value.startsWith("http");
       return (
         <Fragment key={i}>
-          {isUrl ? (
-            <a href={value} target="_blank" rel="noreferrer" className={linkCls}>
-              {value}
-            </a>
-          ) : (
-            <a href={`mailto:${value}`} className={linkCls}>
-              {value}
-            </a>
-          )}
+          <a {...linkProps(value.startsWith("http") ? value : `mailto:${value}`)} className={linkCls}>
+            {value}
+          </a>
           {trailing}
         </Fragment>
       );
     }
     if (part.startsWith("/")) {
       if (!pages.has(part)) return <Fragment key={i}>{part}</Fragment>;
+      // The resume downloads, so opening it never replaces the page (and the conversation).
       return part.endsWith(".pdf") ? (
-        <a key={i} href={part} className={linkCls}>
+        <a key={i} {...linkProps(part)} className={linkCls}>
           {part}
         </a>
       ) : (
@@ -203,7 +198,6 @@ export function ChatPanel({
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Only real conversation turns go to the model, never our own error notes.
         body: JSON.stringify({ messages: toRequest(history) }),
         signal: controller.signal,
       });

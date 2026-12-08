@@ -6,12 +6,11 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Modal dialog behaviour while `open`: keeps Tab inside `ref`, stops the page
+ * Modal dialog behaviour while mounted: keeps Tab inside `ref`, stops the page
  * behind from scrolling, and returns focus to whatever had it before opening.
  */
-export function useModalFocus(open: boolean, ref: RefObject<HTMLElement | null>) {
+export function useModalFocus(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
@@ -38,5 +37,5 @@ export function useModalFocus(open: boolean, ref: RefObject<HTMLElement | null>)
       document.body.style.overflow = overflow;
       if (previous?.isConnected) previous.focus();
     };
-  }, [open, ref]);
+  }, [ref]);
 }

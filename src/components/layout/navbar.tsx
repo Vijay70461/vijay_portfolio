@@ -25,7 +25,6 @@ export function Navbar() {
           </div>
         </div>
       </nav>
-      {/* Shown instead of the desktop row on small screens, so only one is visible at a time. */}
       <nav aria-label="Site pages" className="sm:hidden">
         <ul className="mx-auto flex max-w-6xl gap-5 overflow-x-auto px-5 pb-3">
           <NavLinks />

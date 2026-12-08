@@ -6,6 +6,7 @@ import { ArrowRight, Copy, FileDown, FileText, FolderGit2, Home, Mail, Palette, 
 import { pages, site, type PageHref } from "@/data/site";
 import { toggleTheme } from "@/lib/theme";
 import { useModalFocus } from "@/lib/use-modal-focus";
+import { linkProps } from "@/lib/link-props";
 import { LinkedinIcon } from "@/components/icons";
 
 export type PaletteEntry = { title: string; href: string };
@@ -23,7 +24,6 @@ type Item = {
   id: string;
   label: string;
   group: string;
-  /** Extra words the search matches besides the label. */
   keywords?: string;
   icon: ReactNode;
   run: () => void;
@@ -51,7 +51,7 @@ export function CommandPaletteDialog({
     return /Mac|iPhone|iPad|macOS|iOS/.test(nav.userAgentData?.platform || nav.userAgent);
   });
 
-  useModalFocus(true, dialogRef);
+  useModalFocus(dialogRef);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -99,11 +99,11 @@ export function CommandPaletteDialog({
         label: "Download resume",
         group: "Actions",
         icon: icon(FileDown),
-        // Downloads, like the resume buttons and footer link.
         run: () => {
           const a = document.createElement("a");
-          a.href = site.resume;
-          a.download = "";
+          for (const [name, value] of Object.entries(linkProps(site.resume))) {
+            if (value !== undefined) a.setAttribute(name, value);
+          }
           document.body.append(a);
           a.click();
           a.remove();
@@ -134,6 +134,13 @@ export function CommandPaletteDialog({
     });
     return out;
   }, [filtered]);
+
+  // Keep the highlighted item visible while moving through the list with the arrow keys.
+  // The first item scrolls fully to the top so its group heading shows too.
+  useEffect(() => {
+    if (active === 0) document.getElementById("cmdk-list")?.scrollTo({ top: 0 });
+    else document.getElementById(`cmdk-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active]);
 
   const select = (item: Item | undefined) => {
     if (!item) return;

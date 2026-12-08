@@ -1,5 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
+import { linkProps } from "@/lib/link-props";
 import { Architecture } from "@/components/mdx/architecture";
 
 const components: MDXComponents = {
@@ -11,7 +12,7 @@ const components: MDXComponents = {
         {children}
       </Link>
     ) : href.startsWith("http://") || href.startsWith("https://") ? (
-      <a href={href} target="_blank" rel="noreferrer" {...props}>
+      <a {...linkProps(href)} {...props}>
         {children}
       </a>
     ) : (

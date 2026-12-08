@@ -8,6 +8,7 @@ import { pageLabel, site } from "@/data/site";
 import { ArticleBody, ArticleHeader, BackLink } from "@/components/article";
 import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { GithubIcon } from "@/components/icons";
+import { linkProps } from "@/lib/link-props";
 
 // Every real slug is prerendered by generateStaticParams (unknown ones render on
 // demand and 404). Turns off the instant-navigation check for this route: the page
@@ -98,7 +99,6 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   );
 }
 
-/** Sidebar: role, timeline, stack and any public links. */
 function ProjectFacts({ project }: { project: Project }) {
   return (
     <aside className="order-first lg:order-none">
@@ -124,12 +124,12 @@ function ProjectFacts({ project }: { project: Project }) {
         {(project.repo || project.demo) && (
           <div className="flex flex-col gap-2 border-t border-border pt-5">
             {project.demo && (
-              <a href={project.demo} target="_blank" rel="noreferrer" className="link flex w-fit items-center gap-1.5">
+              <a {...linkProps(project.demo)} className="link flex w-fit items-center gap-1.5">
                 <ExternalLink className="size-4" /> Live demo
               </a>
             )}
             {project.repo && (
-              <a href={project.repo} target="_blank" rel="noreferrer" className="link flex w-fit items-center gap-1.5">
+              <a {...linkProps(project.repo)} className="link flex w-fit items-center gap-1.5">
                 <GithubIcon className="size-4" /> Source code
               </a>
             )}

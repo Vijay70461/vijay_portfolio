@@ -61,6 +61,11 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   };
 }
 
+/**
+ * Structured data for search engines, rendered on the server. In development React
+ * warns "Encountered a script tag" after client navigation; that's expected (the data
+ * is already in the page HTML) and is the pattern Next's docs use, so leave it as is.
+ */
 export function JsonLd({ data }: { data: object }) {
   return (
     <script

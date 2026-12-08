@@ -2,6 +2,7 @@ import { getPostList, latestPostDate } from "@/lib/content";
 import { siteUrl } from "@/lib/site-url";
 import { site } from "@/data/site";
 import { escapeHtml } from "@/lib/escape-html";
+import { parseIsoDate } from "@/lib/format";
 
 export function GET() {
   const posts = getPostList();
@@ -12,7 +13,7 @@ export function GET() {
       <link>${siteUrl}/blog/${p.slug}</link>
       <guid>${siteUrl}/blog/${p.slug}</guid>
       <description>${escapeHtml(p.description)}</description>
-      <pubDate>${new Date(p.date + "T00:00:00Z").toUTCString()}</pubDate>
+      <pubDate>${parseIsoDate(p.date).toUTCString()}</pubDate>
     </item>`,
     )
     .join("\n");
@@ -26,7 +27,7 @@ export function GET() {
     <link>${siteUrl}/blog</link>
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
     <description>${escapeHtml(site.description)}</description>
-    <language>en</language>${newest ? `\n    <lastBuildDate>${new Date(newest + "T00:00:00Z").toUTCString()}</lastBuildDate>` : ""}
+    <language>en</language>${newest ? `\n    <lastBuildDate>${parseIsoDate(newest).toUTCString()}</lastBuildDate>` : ""}
 ${items}
   </channel>
 </rss>`;

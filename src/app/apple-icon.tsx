@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
+import { palette } from "@/lib/palette";
 
-// Home-screen icon for iOS and some link previews (matches icon.svg).
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
@@ -14,8 +14,8 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#0b0d10",
-        color: "#c6f432",
+        background: palette.dark.bg,
+        color: palette.dark.accent,
         fontSize: 76,
         fontWeight: 700,
         letterSpacing: -2,

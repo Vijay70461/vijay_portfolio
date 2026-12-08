@@ -9,6 +9,6 @@ export default function Image() {
   return ogImage({
     eyebrow: `${site.title} · ${site.location}`,
     title: site.name,
-    subtitle: `Building web products with ${site.stack}.`,
+    subtitle: `Building web products and AI features with ${site.stack}.`,
   });
 }

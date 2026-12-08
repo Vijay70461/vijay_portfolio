@@ -48,7 +48,6 @@ export function CommandPalette({ projects, posts }: { projects: PaletteEntry[]; 
     };
   }, [open]);
 
-  // Hide the toast after a moment; the cleanup also covers unmounting.
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 1800);

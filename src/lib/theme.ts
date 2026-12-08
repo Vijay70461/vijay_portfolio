@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { palette } from "@/lib/palette";
 
-export type Theme = "dark" | "light";
+type Theme = "dark" | "light";
 
 function subscribe(callback: () => void) {
   const observer = new MutationObserver(callback);

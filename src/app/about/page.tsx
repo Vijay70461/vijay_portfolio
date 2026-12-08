@@ -107,7 +107,7 @@ export default function AboutPage() {
 
         <aside className="order-first lg:order-none">
           <div className="rounded-2xl border border-border bg-bg-elev p-6">
-            <Avatar size={96} rounded="xl" preload />
+            <Avatar size={96} preload />
             <p className="mt-5 text-lg font-semibold tracking-tight">{site.name}</p>
             <p className="text-muted">{site.title}</p>
             <dl className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
@@ -150,7 +150,12 @@ export default function AboutPage() {
             <details key={f.q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                 {f.q}
-                <span className="text-xl leading-none text-subtle transition-transform group-open:rotate-45">+</span>
+                <span
+                  aria-hidden="true"
+                  className="text-xl leading-none text-subtle transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
               </summary>
               <p className="mt-3 max-w-2xl leading-relaxed text-muted">{f.a}</p>
             </details>

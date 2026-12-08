@@ -13,7 +13,6 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
   );
 }
 
-/** Eyebrow line, title and intro, with optional extras (e.g. highlight figures) below. */
 export function ArticleHeader({
   eyebrow,
   title,
@@ -37,7 +36,6 @@ export function ArticleHeader({
   );
 }
 
-/** The MDX body in a readable column, with a sidebar (`aside`) beside it on large screens. */
 export function ArticleBody({
   children,
   aside,
@@ -48,7 +46,6 @@ export function ArticleBody({
   aside: ReactNode;
   /** Sidebar width in px. Limited to these values so Tailwind finds both full class names below. */
   asideWidth: 240 | 280;
-  /** Extra typography classes for this kind of article. */
   proseExtra?: string;
 }) {
   const grid = asideWidth === 240 ? "lg:grid-cols-[minmax(0,1fr)_240px]" : "lg:grid-cols-[minmax(0,1fr)_280px]";

@@ -17,7 +17,7 @@ const schema = z.object({
   GOOGLE_SITE_VERIFICATION: z.string().min(1).optional(),
 });
 
-export type ServerEnv = z.infer<typeof schema>;
+type ServerEnv = z.infer<typeof schema>;
 
 let cached: ServerEnv | undefined;
 

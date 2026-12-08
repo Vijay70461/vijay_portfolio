@@ -2,6 +2,21 @@ import { profile } from "@/data/site";
 
 export const skills = [
   {
+    group: "AI-augmented engineering",
+    items: [
+      "Claude Code",
+      "Cursor",
+      "GitHub Copilot",
+      "Vercel AI SDK",
+      "RAG",
+      "Semantic search",
+      "Tool calling & agents",
+      "MCP",
+      "Streaming LLM UIs",
+      "Prompt design & evals",
+    ],
+  },
+  {
     group: "Frontend",
     note: `${profile.frontendYears} yrs`,
     items: [
@@ -33,10 +48,6 @@ export const skills = [
   },
   {
     group: "Integrations",
-    items: ["Stripe", "Clerk", "Firebase", "Sentry", "Vercel AI SDK", "Google Maps API"],
-  },
-  {
-    group: "AI workflow",
-    items: ["Claude pair programming", "Code generation", "Debugging", "Architecture reviews"],
+    items: ["Stripe", "Clerk", "Firebase", "Sentry", "Google Maps API"],
   },
 ] as const;

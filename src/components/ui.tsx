@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Post, ProjectSummary } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { linkProps } from "@/lib/link-props";
 
 export function SectionHeading({ title, action }: { title: string; action?: { href: string; text: string } }) {
   return (
@@ -18,16 +19,15 @@ export function SectionHeading({ title, action }: { title: string; action?: { hr
   );
 }
 
-export function PageHeader({ title, intro }: { title: string; intro?: ReactNode }) {
+export function PageHeader({ title, intro }: { title: string; intro: ReactNode }) {
   return (
     <header className="pb-12 pt-16 sm:pt-24">
       <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">{title}</h1>
-      {intro && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p>}
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p>
     </header>
   );
 }
 
-/** Project card used in grids (home page, projects page). */
 type HeadingLevel = "h2" | "h3";
 
 export function ProjectCard({
@@ -36,7 +36,7 @@ export function ProjectCard({
   headingLevel: Heading = "h3",
 }: {
   project: ProjectSummary;
-  index?: number;
+  index: number;
   /** h2 when the card sits directly under the page h1, h3 under a section h2. */
   headingLevel?: HeadingLevel;
 }) {
@@ -46,7 +46,7 @@ export function ProjectCard({
       className="group flex h-full flex-col rounded-xl border border-border bg-bg-elev p-6 transition hover:-translate-y-0.5 hover:border-fg/25 hover:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.25)]"
     >
       <div className="flex items-center justify-between text-xs text-subtle">
-        <span>{index !== undefined ? String(index + 1).padStart(2, "0") : project.status}</span>
+        <span>{String(index + 1).padStart(2, "0")}</span>
         <span>{project.period}</span>
       </div>
       <Heading className="mt-5 text-lg font-semibold leading-snug tracking-tight">{project.title}</Heading>
@@ -96,25 +96,17 @@ export function ButtonLink({
   href,
   children,
   variant = "primary",
-  external = false,
 }: {
   href: string;
   children: ReactNode;
   variant?: "primary" | "ghost";
-  external?: boolean;
 }) {
   const cls =
     variant === "primary" ? "bg-fg text-bg hover:opacity-85" : "border border-border text-fg hover:bg-accent-soft";
   const className = `inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition ${cls}`;
-  return external || href.startsWith("mailto:") || href.startsWith("tel:") || href.endsWith(".pdf") ? (
-    <a
-      href={href}
-      className={className}
-      target={external ? "_blank" : undefined}
-      rel="noreferrer"
-      // PDFs (the resume) download instead of replacing the page.
-      download={href.endsWith(".pdf") ? "" : undefined}
-    >
+  // Site pages use client navigation; mailto:, tel:, other sites and files are plain links.
+  return !href.startsWith("/") || href.endsWith(".pdf") ? (
+    <a {...linkProps(href)} className={className}>
       {children}
     </a>
   ) : (
@@ -124,6 +116,5 @@ export function ButtonLink({
   );
 }
 
-/** Article typography shared by blog posts and project case studies. */
 export const proseClasses =
   "prose prose-neutral max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:tracking-tight prose-headings:scroll-mt-24 prose-h2:text-3xl prose-p:leading-relaxed prose-a:text-accent prose-strong:text-fg";

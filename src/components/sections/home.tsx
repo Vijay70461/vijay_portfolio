@@ -1,5 +1,6 @@
 import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
-import { pageLabel, profile, site } from "@/data/site";
+import { contactLinks, pageLabel, profile, site, type ContactLinkId } from "@/data/site";
+import { linkProps } from "@/lib/link-props";
 import { skills } from "@/data/skills";
 import { experience } from "@/data/experience";
 import { testimonials } from "@/data/testimonials";
@@ -10,7 +11,6 @@ import { ButtonLink, PostRow, ProjectCard, SectionHeading } from "@/components/u
 import type { ComponentType } from "react";
 import type { Post, ProjectSummary } from "@/lib/content";
 
-/** Large portrait for the hero, with a small caption card. */
 function Portrait() {
   return (
     <div className="relative mx-auto w-full max-w-[380px]">
@@ -38,12 +38,16 @@ function Portrait() {
   );
 }
 
-/** Icon links next to the hero buttons. */
-const heroLinks: { label: string; href: string; Icon: ComponentType<{ className?: string }> }[] = [
-  { label: "Email", href: `mailto:${site.email}`, Icon: Mail },
-  { label: "LinkedIn", href: site.socials.linkedin, Icon: LinkedinIcon },
-  ...(site.socials.github ? [{ label: "GitHub", href: site.socials.github, Icon: GithubIcon }] : []),
-];
+/** Icon links next to the hero buttons: the contact links that have an icon (not the phone). */
+const HERO_ICONS: Partial<Record<ContactLinkId, ComponentType<{ className?: string }>>> = {
+  email: Mail,
+  linkedin: LinkedinIcon,
+  github: GithubIcon,
+};
+const heroLinks = contactLinks.flatMap((l) => {
+  const Icon = HERO_ICONS[l.id];
+  return Icon ? [{ label: l.label, href: l.href, Icon }] : [];
+});
 
 export function Hero() {
   return (
@@ -69,9 +73,7 @@ export function Hero() {
             {heroLinks.map(({ label, href, Icon }) => (
               <a
                 key={label}
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
+                {...linkProps(href)}
                 aria-label={label}
                 className="grid size-10 place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-fg"
               >
@@ -167,7 +169,7 @@ export function Testimonials() {
             <blockquote className="text-lg leading-relaxed">&ldquo;{t.quote}&rdquo;</blockquote>
             <figcaption className="mt-5 text-sm">
               {t.href ? (
-                <a href={t.href} target="_blank" rel="noreferrer" className="link font-medium">
+                <a {...linkProps(t.href)} className="link font-medium">
                   {t.name}
                 </a>
               ) : (
