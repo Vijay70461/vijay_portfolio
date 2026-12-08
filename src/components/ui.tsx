@@ -4,21 +4,12 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Post, ProjectSummary } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 
-export function SectionHeading({
-  title,
-  action,
-}: {
-  title: string;
-  action?: { href: string; text: string };
-}) {
+export function SectionHeading({ title, action }: { title: string; action?: { href: string; text: string } }) {
   return (
     <div className="mb-8 flex items-baseline justify-between gap-4 border-b border-border pb-4">
       <h2 className="font-display text-2xl sm:text-3xl">{title}</h2>
       {action && (
-        <Link
-          href={action.href}
-          className="group flex shrink-0 items-center gap-1 text-sm text-muted hover:text-fg"
-        >
+        <Link href={action.href} className="group flex shrink-0 items-center gap-1 text-sm text-muted hover:text-fg">
           {action.text}
           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
@@ -113,12 +104,17 @@ export function ButtonLink({
   external?: boolean;
 }) {
   const cls =
-    variant === "primary"
-      ? "bg-fg text-bg hover:opacity-85"
-      : "border border-border text-fg hover:bg-accent-soft";
+    variant === "primary" ? "bg-fg text-bg hover:opacity-85" : "border border-border text-fg hover:bg-accent-soft";
   const className = `inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition ${cls}`;
   return external || href.startsWith("mailto:") || href.startsWith("tel:") || href.endsWith(".pdf") ? (
-    <a href={href} className={className} target={external ? "_blank" : undefined} rel="noreferrer">
+    <a
+      href={href}
+      className={className}
+      target={external ? "_blank" : undefined}
+      rel="noreferrer"
+      // PDFs (the resume) download instead of replacing the page.
+      download={href.endsWith(".pdf") ? "" : undefined}
+    >
       {children}
     </a>
   ) : (
@@ -127,3 +123,7 @@ export function ButtonLink({
     </Link>
   );
 }
+
+/** Article typography shared by blog posts and project case studies. */
+export const proseClasses =
+  "prose prose-neutral max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:tracking-tight prose-headings:scroll-mt-24 prose-h2:text-3xl prose-p:leading-relaxed prose-a:text-accent prose-strong:text-fg";

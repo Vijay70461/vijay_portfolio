@@ -1,7 +1,9 @@
+import { profile } from "@/data/site";
+
 export const skills = [
   {
     group: "Frontend",
-    note: "3.6 yrs",
+    note: `${profile.frontendYears} yrs`,
     items: [
       "React 19",
       "Next.js 14/15",
@@ -18,7 +20,7 @@ export const skills = [
   },
   {
     group: "Backend",
-    note: "1.6+ yrs",
+    note: `${profile.backendYears} yrs`,
     items: ["Node.js", "NestJS", "Express.js", "REST APIs", "WebSocket / Socket.IO", "JWT Auth"],
   },
   {

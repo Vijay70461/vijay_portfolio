@@ -31,6 +31,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Fixed when the site is built, so figures worked out from dates (years of
+  // experience) are the same on every page and in the chat assistant until the next deploy.
+  env: { BUILD_DATE: new Date().toISOString() },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

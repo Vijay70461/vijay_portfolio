@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
-import { site } from "@/data/site";
+import { profile, site } from "@/data/site";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import { Avatar } from "@/components/avatar";
 import { ButtonLink, SectionHeading } from "@/components/ui";
@@ -8,8 +8,7 @@ import { ButtonLink, SectionHeading } from "@/components/ui";
 export const metadata: Metadata = pageMetadata({
   path: "/about",
   title: "About",
-  description:
-    "About Vijay Narola: full stack developer at Sigma Solve in Ahmedabad, India. Background, how I work, and answers to common questions.",
+  description: `About ${site.name}: full stack developer at ${profile.company} in ${site.location}. Background, how I work, and answers to common questions.`,
 });
 
 const principles = [
@@ -29,24 +28,28 @@ const principles = [
 
 const faq = [
   {
-    q: "What kind of work does Vijay do?",
-    a: `Full stack web development. Frontends in React and Next.js, backends in NestJS and Node.js, deployed on AWS. Recent work includes multi-tenant SaaS platforms, real-time dashboards and AI-powered features.`,
+    q: `What kind of work does ${site.shortName} do?`,
+    a: "Full stack web development: frontends in React and Next.js, backends in NestJS and Node.js, deployed on AWS. Recent work includes multi-tenant SaaS platforms, real-time dashboards and AI-powered features.",
   },
   {
-    q: "How much experience does Vijay have?",
-    a: "3.6 years building production React and Next.js applications at Sigma Solve, and 1.6+ years of backend work with Node.js and NestJS, including designing 13 NestJS microservices on AWS.",
+    q: `How much experience does ${site.shortName} have?`,
+    a: `${profile.frontendYears} years building production React and Next.js applications at ${profile.company}, and ${profile.backendYears} years of backend work with Node.js and NestJS, including designing ${profile.microservices} NestJS microservices on AWS.`,
   },
   {
-    q: "Where is Vijay based?",
-    a: `${site.location} (IST, UTC+5:30).`,
+    q: `Where is ${site.shortName} based?`,
+    a: `${site.location} (${site.timezone}).`,
   },
+  ...(profile.openTo
+    ? [
+        {
+          q: `Is ${site.shortName} open to new roles?`,
+          a: `Yes, he's open to ${profile.openTo}. Email is the quickest way to reach him.`,
+        },
+      ]
+    : []),
   {
-    q: "Is Vijay open to new roles?",
-    a: "Yes, I'm open to full stack and frontend roles. The quickest way to reach me is email.",
-  },
-  {
-    q: "How can I contact Vijay?",
-    a: `Email ${site.email}, call ${site.phone}, message me on LinkedIn, or use the contact form on this site.`,
+    q: `How can I contact ${site.shortName}?`,
+    a: `Email ${site.email}, call ${site.phone}, send a message on LinkedIn, or use the contact form on this site.`,
   },
 ];
 
@@ -66,36 +69,29 @@ export default function AboutPage() {
       />
 
       <header className="pb-12 pt-16 sm:pt-24">
-        <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-          A bit about me
-        </h1>
+        <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">A bit about me</h1>
       </header>
 
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
         <div>
           <div className="max-w-2xl space-y-5 text-lg leading-relaxed">
             <p>
-              I&apos;m {site.name}, a developer in {site.location}. I joined
-              Sigma Solve in 2023 as a frontend developer.
+              I&apos;m {site.name}, a developer in {site.location}. I joined {profile.company} in {profile.startedOn} as
+              a frontend developer.
             </p>
             <p className="text-muted">
-              Most of my work has been in React and Next.js: AI-powered SaaS
-              products, IoT monitoring dashboards, healthcare tools and a route
-              planner for a US trucking company. I got good at turning messy
-              requirements (multi-tenant data, role-based access, payments, live
-              updates) into screens that feel simple.
+              Most of my work has been in React and Next.js: AI-powered SaaS products, IoT monitoring dashboards,
+              healthcare tools and a route planner for a US trucking company. I got good at turning messy requirements
+              (multi-tenant data, role-based access, payments, live updates) into screens that feel simple.
             </p>
             <p className="text-muted">
-              For the last 1.6+ years I&apos;ve worked on the backend too. On
-              the second phase of an enterprise platform I owned the whole
-              stack, including 13 NestJS microservices that communicate through
-              AWS SNS and SQS. It changed how I build frontends too: I now think
-              about the queue and the database before I draw the first screen.
+              For the last {profile.backendYears} years I&apos;ve worked on the backend too. On the second phase of an
+              enterprise platform I owned the whole stack, including {profile.microservices} NestJS microservices that
+              communicate through AWS SNS and SQS. It changed how I build frontends too: I now think about the queue and
+              the database before I draw the first screen.
             </p>
-            {/* TODO(Vijay): add a line about life outside work: a hobby, sport, something you're learning. */}
             <p className="text-muted">
-              I speak {site.languages.slice(0, -1).join(", ")} and{" "}
-              {site.languages.at(-1)}.
+              I speak {site.languages.slice(0, -1).join(", ")} and {site.languages.at(-1)}.
             </p>
           </div>
 
@@ -112,16 +108,14 @@ export default function AboutPage() {
         <aside className="order-first lg:order-none">
           <div className="rounded-2xl border border-border bg-bg-elev p-6">
             <Avatar size={96} rounded="xl" preload />
-            <p className="mt-5 text-lg font-semibold tracking-tight">
-              {site.name}
-            </p>
+            <p className="mt-5 text-lg font-semibold tracking-tight">{site.name}</p>
             <p className="text-muted">{site.title}</p>
             <dl className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
               {[
                 ["Based in", site.location],
                 ["Works at", site.company],
-                ["Frontend", "3.6 years"],
-                ["Backend", "1.6+ years"],
+                ["Frontend", `${profile.frontendYears} years`],
+                ["Backend", `${profile.backendYears} years`],
                 ["Languages", site.languages.join(", ")],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">
@@ -130,10 +124,7 @@ export default function AboutPage() {
                 </div>
               ))}
             </dl>
-            <a
-              href={`mailto:${site.email}`}
-              className="link mt-6 inline-block text-sm font-medium"
-            >
+            <a href={`mailto:${site.email}`} className="link mt-6 inline-block text-sm font-medium">
               {site.email}
             </a>
           </div>
@@ -159,9 +150,7 @@ export default function AboutPage() {
             <details key={f.q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                 {f.q}
-                <span className="text-xl leading-none text-subtle transition-transform group-open:rotate-45">
-                  +
-                </span>
+                <span className="text-xl leading-none text-subtle transition-transform group-open:rotate-45">+</span>
               </summary>
               <p className="mt-3 max-w-2xl leading-relaxed text-muted">{f.a}</p>
             </details>

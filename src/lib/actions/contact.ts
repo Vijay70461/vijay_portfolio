@@ -4,6 +4,9 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { site } from "@/data/site";
 import { serverEnv } from "@/lib/env";
+import { escapeHtml } from "@/lib/escape-html";
+import { clientIp } from "@/lib/client-ip";
+import { HONEYPOT_FIELD } from "./honeypot";
 
 export type ContactState = {
   status: "idle" | "success" | "error";
@@ -33,12 +36,12 @@ function rateLimited(ip: string) {
   return false;
 }
 
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
 export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
-  // Honeypot: real users never see or fill this field.
-  if (formData.get("company")) return { status: "success", message: "Thanks! Message sent." };
+  // Honeypot: real users never see or fill this field. Logged so false positives show up.
+  if (formData.get(HONEYPOT_FIELD)) {
+    console.warn("[contact] honeypot filled; message dropped");
+    return { status: "success", message: "Thanks! Message sent." };
+  }
 
   const values = {
     name: String(formData.get("name") ?? ""),
@@ -55,9 +58,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
     return { status: "error", message: "Please fix the highlighted fields.", errors, values };
   }
 
-  const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  if (rateLimited(ip)) {
+  if (rateLimited(clientIp(await headers()))) {
     return { status: "error", message: "Too many messages. Please try again in a few minutes.", values };
   }
 

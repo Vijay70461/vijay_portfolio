@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { nav } from "@/data/site";
+import { pages } from "@/data/site";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
@@ -10,7 +13,7 @@ export default function NotFound() {
         The link may be old or mistyped. Here are some places you might have been looking for:
       </p>
       <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
-        {[{ href: "/", label: "Home" }, ...nav].map(({ href, label }) => (
+        {pages.map(({ href, label }) => (
           <li key={href}>
             <Link href={href} className="link text-accent">
               {label}

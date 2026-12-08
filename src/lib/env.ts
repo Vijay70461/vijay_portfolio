@@ -1,8 +1,9 @@
+import "server-only";
 import { z } from "zod";
 
 /**
- * Server-side environment variables (never import this from a Client Component),
- * checked once when first used.
+ * Server-side environment variables, checked once when first used.
+ * ("server-only" makes importing this from a Client Component a build error.)
  * All are optional (features switch off when their key is missing), but a value
  * that is set and malformed throws with a clear message instead of failing later.
  */
@@ -23,9 +24,7 @@ let cached: ServerEnv | undefined;
 export function serverEnv(): ServerEnv {
   if (cached) return cached;
   // Treat empty strings (e.g. "KEY=" in a .env file) as unset.
-  const input = Object.fromEntries(
-    Object.keys(schema.shape).map((k) => [k, process.env[k] || undefined]),
-  );
+  const input = Object.fromEntries(Object.keys(schema.shape).map((k) => [k, process.env[k] || undefined]));
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
     const problems = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");

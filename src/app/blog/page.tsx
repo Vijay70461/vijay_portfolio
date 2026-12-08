@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { pageLabel, site } from "@/data/site";
 import { getPosts } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader, PostRow } from "@/components/ui";
 
 export const metadata: Metadata = pageMetadata({
   path: "/blog",
-  title: "Writing",
-  description:
-    "Notes by Vijay Narola on React, Next.js, NestJS microservices, AWS and building software with an AI pair programmer.",
+  title: pageLabel("/blog"),
+  description: `Notes by ${site.name} on React, Next.js, NestJS microservices, AWS and building software with an AI pair programmer.`,
 });
 
 export default function BlogPage() {
@@ -15,7 +15,7 @@ export default function BlogPage() {
   return (
     <>
       <PageHeader
-        title="Writing"
+        title={pageLabel("/blog")}
         intro="Notes from my work: what worked, what didn't, and what I'd do differently."
       />
       <div className="border-t border-border">

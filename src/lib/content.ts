@@ -3,6 +3,7 @@ import path from "node:path";
 import type { ComponentType } from "react";
 import GithubSlugger from "github-slugger";
 import { z } from "zod";
+import { customComponentNames } from "@/mdx-components";
 
 import * as enterprise from "@/content/projects/enterprise-performance-saas.mdx";
 import * as petTraining from "@/content/projects/ai-pet-training-platform.mdx";
@@ -40,6 +41,8 @@ const postMetaSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
   date: z.iso.date(),
+  /** Set when a post is meaningfully revised; used for dateModified and the sitemap. */
+  updated: z.iso.date().optional(),
   tags: z.array(z.string().min(1)).min(1),
   draft: z.boolean().optional(),
 });
@@ -95,6 +98,38 @@ export type Post = PostSummary & {
   toc: { id: string; text: string }[];
 };
 
+/**
+ * Every .mdx file must be in the registry above and every registry slug must
+ * match a file, or reading time and the table of contents (read from the file)
+ * would quietly go missing. Checked in development and at build time only:
+ * deployed functions don't ship src/content.
+ */
+function checkRegistry(kind: string, slugs: string[]) {
+  if (process.env.NODE_ENV !== "development" && process.env.NEXT_PHASE !== "phase-production-build") return;
+  const dir = path.join(process.cwd(), "src/content", kind);
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => f.slice(0, -4));
+  const unregistered = files.filter((f) => !slugs.includes(f));
+  const missing = slugs.filter((s) => !files.includes(s));
+  if (unregistered.length || missing.length) {
+    throw new Error(
+      `src/lib/content.ts registry and src/content/${kind} don't match.` +
+        (unregistered.length ? ` Not registered: ${unregistered.join(", ")}.` : "") +
+        (missing.length ? ` No file for: ${missing.join(", ")}.` : ""),
+    );
+  }
+}
+checkRegistry(
+  "projects",
+  projectEntries.map((e) => e.slug),
+);
+checkRegistry(
+  "blog",
+  postEntries.map((e) => e.slug),
+);
+
 const projects: Project[] = projectEntries
   .map(({ slug, meta, Content }) => ({ ...meta, slug, Content }))
   .sort((a, b) => a.order - b.order);
@@ -113,13 +148,58 @@ const postSummaries: (PostSummary & { Content: ComponentType })[] = postEntries
   .map(({ slug, meta, Content }) => ({ ...meta, slug, Content }))
   .sort((a, b) => b.date.localeCompare(a.date));
 
-/** Title, date and slug only. Cheap: safe for request-time code like the chat route. */
+/** Title, date and slug only; reads no files. */
 export function getPostList(): PostSummary[] {
-  return postSummaries.map(({ Content: _content, ...rest }) => {
-    void _content;
-    return rest;
-  });
+  return postSummaries.map(({ Content: _content, ...rest }) => rest);
 }
+
+/** The newest publish or revision date across published posts (YYYY-MM-DD), for the sitemap and RSS. */
+export function latestPostDate(): string | undefined {
+  return postSummaries
+    .map((p) => p.updated ?? p.date)
+    .sort()
+    .at(-1);
+}
+
+/** Heading text as rehype-slug sees it: inline markdown removed. */
+function plainHeading(md: string) {
+  return md
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1") // links and images -> their text
+    .replace(/`([^`]*)`/g, "$1") // inline code
+    .replace(/(\*\*|__)(.+?)\1/g, "$2") // bold
+    .replace(/(\*|_)(.+?)\1/g, "$2") // italic
+    .trim();
+}
+
+/**
+ * The MDX source without its `export const meta = {...}` block. Braces are
+ * counted (so nested objects are fine) and braces inside quoted text are ignored.
+ */
+function withoutMeta(src: string) {
+  const start = src.search(/export const meta\s*=\s*\{/);
+  if (start === -1) return src;
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = src.indexOf("{", start); i < src.length; i++) {
+    const ch = src[i];
+    if (quote) {
+      if (ch === "\\")
+        i++; // skip the escaped character
+      else if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) {
+      const end = src[i + 1] === ";" ? i + 2 : i + 1;
+      return src.slice(0, start) + src.slice(end);
+    }
+  }
+  return src;
+}
+
+/** Self-closing tags of the custom components posts can use (from mdx-components.tsx). */
+const MDX_COMPONENT_TAGS = customComponentNames.length
+  ? new RegExp(`<(?:${customComponentNames.join("|")})\\b[\\s\\S]*?\\/>`, "g")
+  : /(?!)/g; // no custom components: match nothing
 
 /** Reads the MDX source for reading time and the table of contents. */
 function analyze(slug: string) {
@@ -132,36 +212,53 @@ function analyze(slug: string) {
     console.error(`[content] could not read src/content/blog/${slug}.mdx`, err);
     raw = "";
   }
-  const body = raw
-    .replace(/\r\n/g, "\n")
-    .replace(/export const meta[\s\S]*?\n};?\n/, "")
-    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
-  const words = body.split(/\s+/).filter(Boolean).length;
-  // Headings inside fenced code blocks are code, not sections.
+  const body = withoutMeta(raw.replace(/\r\n/g, "\n")).replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+  // Code blocks are neither sections nor reading.
   const prose = body.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, "");
+  // Count words of prose only: no imports and none of the MDX components' props
+  // (known components only, so text like "Promise<Response>" is left alone).
+  const words = prose
+    .replace(/^import .*$/gm, "")
+    .replace(MDX_COMPONENT_TAGS, "")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  // rehype-slug numbers repeated ids across all heading levels in page order,
+  // so every heading goes through the slugger; only h2s go in the TOC.
   const slugger = new GithubSlugger();
-  const toc = [...prose.matchAll(/^## (.+)$/gm)].map((match) => {
-    const text = match[1].trim();
-    return { text, id: slugger.slug(text) };
-  });
+  const toc: { id: string; text: string }[] = [];
+  for (const [, hashes, heading] of prose.matchAll(/^(#{1,6}) (.+)$/gm)) {
+    const text = plainHeading(heading);
+    const id = slugger.slug(text);
+    if (hashes.length === 2) toc.push({ text, id });
+  }
   return { readingTime: Math.max(1, Math.round(words / 220)), toc };
 }
 
-let posts: Post[] | undefined;
+const postCache = new Map<string, Post>();
 
-export function getPosts(): Post[] {
-  posts ??= postSummaries.map((p) => ({ ...p, ...analyze(p.slug) }));
-  return posts;
+function toPost(summary: PostSummary & { Content: ComponentType }): Post {
+  let post = postCache.get(summary.slug);
+  if (!post) {
+    post = { ...summary, ...analyze(summary.slug) };
+    postCache.set(summary.slug, post);
+  }
+  return post;
 }
 
+/** Published posts, newest first, with reading time and table of contents. */
+export function getPosts(): Post[] {
+  return postSummaries.map(toPost);
+}
+
+/** Unknown slugs return undefined without reading any file. */
 export function getPost(slug: string): Post | undefined {
-  return getPosts().find((p) => p.slug === slug);
+  const summary = postSummaries.find((p) => p.slug === slug);
+  return summary && toPost(summary);
 }
 
 /** Project data without the MDX component, safe to pass to Client Components. */
 export type ProjectSummary = ProjectMeta & { slug: string };
 
 export function toSummary({ Content: _content, ...rest }: Project): ProjectSummary {
-  void _content;
   return rest;
 }

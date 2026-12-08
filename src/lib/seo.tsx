@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site-url";
 import { site } from "@/data/site";
+
+/** Title format shared by the layout (title template) and social previews. */
+export const titleTemplate = `%s · ${site.name}`;
+export const defaultTitle = `${site.name} · ${site.title}`;
 
 /**
  * Per-page metadata with a canonical URL. Page-level `alternates` replaces the
@@ -16,10 +21,10 @@ export function pageMetadata({
   title?: string;
   description: string;
   type?: "website" | "article";
-  article?: { publishedTime: string; tags: string[] };
+  article?: { publishedTime: string; modifiedTime?: string; tags: string[] };
 }): Metadata {
   const common = {
-    title: title ? `${title} · ${site.name}` : `${site.name} · ${site.title}`,
+    title: title ? titleTemplate.replace("%s", title) : defaultTitle,
     description,
     url: path,
     siteName: site.name,
@@ -27,9 +32,7 @@ export function pageMetadata({
   };
   // Default card for plain pages. Articles (projects, posts) have their own
   // opengraph-image file, which an explicit `images` value here would replace.
-  const defaultImages = [
-    { url: "/opengraph-image", width: 1200, height: 630, alt: `${site.name}, ${site.title}` },
-  ];
+  const defaultImages = [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${site.name}, ${site.title}` }];
   return {
     // Omit `title` entirely on the home page so the layout's default title applies.
     ...(title ? { title } : {}),
@@ -53,7 +56,7 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      item: `${site.url}${item.path}`,
+      item: `${siteUrl}${item.path}`,
     })),
   };
 }

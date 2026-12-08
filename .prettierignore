@@ -1,0 +1,8 @@
+# Generated or not ours to format
+.next
+node_modules
+package-lock.json
+next-env.d.ts
+public
+# Prose and code samples in posts are formatted by hand
+src/content

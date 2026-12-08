@@ -1,25 +1,18 @@
 import type { MetadataRoute } from "next";
-import { getPostList, getProjects } from "@/lib/content";
-import { site } from "@/data/site";
+import { siteUrl } from "@/lib/site-url";
+import { pages } from "@/data/site";
+import { getPostList, getProjects, latestPostDate } from "@/lib/content";
 
+// Google ignores changeFrequency and priority, so only URLs and real dates are listed.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const latestPost = getPostList()[0]?.date;
-  const pages = ["", "/projects", "/blog", "/about", "/contact"].map((p) => ({
-    url: `${site.url}${p}`,
-    ...(p === "/blog" && latestPost ? { lastModified: latestPost } : {}),
-    changeFrequency: "monthly" as const,
-    priority: p === "" ? 1 : 0.8,
-  }));
-  const projects = getProjects().map((p) => ({
-    url: `${site.url}/projects/${p.slug}`,
-    changeFrequency: "yearly" as const,
-    priority: 0.7,
-  }));
-  const posts = getPostList().map((p) => ({
-    url: `${site.url}/blog/${p.slug}`,
-    lastModified: p.date,
-    changeFrequency: "yearly" as const,
-    priority: 0.6,
-  }));
-  return [...pages, ...projects, ...posts];
+  const posts = getPostList();
+  const latestPost = latestPostDate();
+  return [
+    ...pages.map(({ href }) => ({
+      url: href === "/" ? siteUrl : `${siteUrl}${href}`,
+      ...(href === "/blog" && latestPost ? { lastModified: latestPost } : {}),
+    })),
+    ...getProjects().map((p) => ({ url: `${siteUrl}/projects/${p.slug}` })),
+    ...posts.map((p) => ({ url: `${siteUrl}/blog/${p.slug}`, lastModified: p.updated ?? p.date })),
+  ];
 }

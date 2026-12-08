@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { site } from "@/data/site";
+import { handleFromUrl, site } from "@/data/site";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui";
 import { ContactForm } from "@/components/contact-form";
@@ -14,9 +14,9 @@ export default function ContactPage() {
   const links = [
     { label: "Email", value: site.email, href: `mailto:${site.email}` },
     { label: "Phone", value: site.phone, href: site.phoneHref },
-    { label: "LinkedIn", value: "vijay-narola", href: site.socials.linkedin },
+    { label: "LinkedIn", value: handleFromUrl(site.socials.linkedin), href: site.socials.linkedin },
     ...(site.socials.github
-      ? [{ label: "GitHub", value: site.socials.github.replace("https://github.com/", ""), href: site.socials.github }]
+      ? [{ label: "GitHub", value: handleFromUrl(site.socials.github), href: site.socials.github }]
       : []),
   ];
 
@@ -47,7 +47,9 @@ export default function ContactPage() {
             ))}
             <div>
               <dt className="text-subtle">Location</dt>
-              <dd className="mt-0.5">{site.location} (IST, UTC+5:30)</dd>
+              <dd className="mt-0.5">
+                {site.location} ({site.timezone})
+              </dd>
             </div>
           </dl>
         </aside>

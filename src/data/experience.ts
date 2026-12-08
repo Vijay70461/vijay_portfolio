@@ -1,3 +1,5 @@
+import { profile, site } from "@/data/site";
+
 export type Milestone = { period: string; text: string };
 
 export type Role = {
@@ -11,16 +13,16 @@ export type Role = {
 
 export const experience: Role[] = [
   {
-    company: "Sigma Solve Ltd.",
+    company: profile.companyLegalName,
     role: "Software Engineer",
-    period: "Feb 2023 – Present",
-    location: "Ahmedabad, India",
+    period: `${profile.startedShort} – Present`,
+    location: site.location,
     summary:
       "Started on the frontend, now own features end to end. Recognized as a Consistent High Performer and mentor junior developers on the team.",
     milestones: [
       {
         period: "2026",
-        text: "Took full-stack ownership of Phase 2 of an enterprise SaaS platform: designed and built 13 NestJS microservices, with SNS/SQS messaging, SES email, and S3 + Amplify for files and deploys.",
+        text: `Took full-stack ownership of Phase 2 of an enterprise SaaS platform: designed and built ${profile.microservices} NestJS microservices, with SNS/SQS messaging, SES email, and S3 + Amplify for files and deploys.`,
       },
       {
         period: "2026",

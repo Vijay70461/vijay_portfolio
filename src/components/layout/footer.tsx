@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { site } from "@/data/site";
 
 export function Footer() {
@@ -13,25 +12,22 @@ export function Footer() {
     <footer className="mt-28 border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
         <p>
-          © {site.name}. Designed and built in {site.location.split(",")[0]}.
+          © {site.name}. Designed and built in {site.city}.
         </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          {/* All external, mailto:, tel: or a file, so plain links (no client navigation). */}
           {links.map((l) => (
             <li key={l.label}>
-              {l.href.startsWith("/") && !l.href.endsWith(".pdf") ? (
-                <Link href={l.href} className="link hover:text-fg">
-                  {l.label}
-                </Link>
-              ) : (
-                <a
-                  href={l.href}
-                  target={l.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                  className="link hover:text-fg"
-                >
-                  {l.label}
-                </a>
-              )}
+              <a
+                href={l.href}
+                target={l.href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                // The resume downloads, as it does everywhere else on the site.
+                download={l.href.endsWith(".pdf") ? "" : undefined}
+                className="link hover:text-fg"
+              >
+                {l.label}
+              </a>
             </li>
           ))}
         </ul>

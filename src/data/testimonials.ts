@@ -12,7 +12,7 @@ export type Testimonial = {
  *
  * Example:
  * {
- *   quote: "Vijay took over our backend and ...",
+ *   quote: "They took over our backend and ...",
  *   name: "Full Name",
  *   role: "Engineering Manager, Company",
  *   href: "https://www.linkedin.com/in/your-profile/details/recommendations/",

@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { reportError } from "@/lib/report-error";
 
-export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
+// Named ErrorPage, not Error, so the global Error class isn't shadowed.
+export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    reportError(error, "error-boundary");
   }, [error]);
 
   const digest = error instanceof Error && "digest" in error ? String(error.digest) : null;

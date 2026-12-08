@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site-url";
 import { getPosts, getProjects, toSummary } from "@/lib/content";
-import { site } from "@/data/site";
-import { experience } from "@/data/experience";
+import { profile, site } from "@/data/site";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import {
   ContactCta,
@@ -18,17 +18,16 @@ export const metadata: Metadata = pageMetadata({ path: "/", description: site.de
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  "@id": `${site.url}/#person`,
+  "@id": `${siteUrl}/#person`,
   name: site.name,
   jobTitle: site.title,
   description: site.description,
   email: `mailto:${site.email}`,
   telephone: site.phone,
-  address: { "@type": "PostalAddress", addressLocality: site.location.split(",")[0], addressCountry: "IN" },
-  url: site.url,
-  ...(site.photo ? { image: `${site.url}${site.photo}` } : {}),
-  // The current role is listed first in experience.ts.
-  worksFor: { "@type": "Organization", name: experience[0].company },
+  address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: site.countryCode },
+  url: siteUrl,
+  ...(site.photo ? { image: `${siteUrl}${site.photo}` } : {}),
+  worksFor: { "@type": "Organization", name: profile.companyLegalName },
   knowsAbout: site.knowsAbout,
   knowsLanguage: site.languages,
   sameAs: [site.socials.linkedin, site.socials.github].filter(Boolean),
@@ -38,8 +37,8 @@ const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: site.name,
-  url: site.url,
-  author: { "@id": `${site.url}/#person` },
+  url: siteUrl,
+  author: { "@id": `${siteUrl}/#person` },
 };
 
 export default function HomePage() {

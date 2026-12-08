@@ -1,29 +1,32 @@
-import { getPostList } from "@/lib/content";
+import { getPostList, latestPostDate } from "@/lib/content";
+import { siteUrl } from "@/lib/site-url";
 import { site } from "@/data/site";
-
-const escape = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+import { escapeHtml } from "@/lib/escape-html";
 
 export function GET() {
-  const items = getPostList()
+  const posts = getPostList();
+  const items = posts
     .map(
       (p) => `    <item>
-      <title>${escape(p.title)}</title>
-      <link>${site.url}/blog/${p.slug}</link>
-      <guid>${site.url}/blog/${p.slug}</guid>
-      <description>${escape(p.description)}</description>
+      <title>${escapeHtml(p.title)}</title>
+      <link>${siteUrl}/blog/${p.slug}</link>
+      <guid>${siteUrl}/blog/${p.slug}</guid>
+      <description>${escapeHtml(p.description)}</description>
       <pubDate>${new Date(p.date + "T00:00:00Z").toUTCString()}</pubDate>
     </item>`,
     )
     .join("\n");
 
+  const newest = latestPostDate();
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escape(site.name)}: Blog</title>
-    <link>${site.url}/blog</link>
-    <description>${escape(site.description)}</description>
-    <language>en</language>
+    <title>${escapeHtml(site.name)}: Blog</title>
+    <link>${siteUrl}/blog</link>
+    <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
+    <description>${escapeHtml(site.description)}</description>
+    <language>en</language>${newest ? `\n    <lastBuildDate>${new Date(newest + "T00:00:00Z").toUTCString()}</lastBuildDate>` : ""}
 ${items}
   </channel>
 </rss>`;

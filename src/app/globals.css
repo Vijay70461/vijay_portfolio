@@ -4,12 +4,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------- Theme tokens ---------- */
+/* bg, fg, muted, border and accent are repeated in src/lib/palette.ts (theme-color
+   meta tag, social images); change both together. */
 :root {
   --bg: #f7f6f2;
   --bg-elev: #ffffff;
   --fg: #1a1a1a;
   --muted: #5f6066;
-  --subtle: #8b8c91;
+  --subtle: #6c6d73;
   --border: #e4e2dc;
   --accent: #3f6212;
   --accent-fg: #ffffff;
@@ -22,7 +24,7 @@
   --bg-elev: #16171a;
   --fg: #ececec;
   --muted: #a1a1a6;
-  --subtle: #6e6f75;
+  --subtle: #85868c;
   --border: #26272b;
   --accent: #bef264;
   --accent-fg: #0f1012;
@@ -54,6 +56,8 @@
 /* ---------- Base ---------- */
 html {
   scroll-behavior: smooth;
+  /* Keep space for the scrollbar so locking scroll (palette open) doesn't shift the page. */
+  scrollbar-gutter: stable;
 }
 
 body {

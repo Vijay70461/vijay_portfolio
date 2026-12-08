@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
+import { pageLabel, profile, site } from "@/data/site";
 import { getProjects, toSummary } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader, ProjectCard } from "@/components/ui";
 
 export const metadata: Metadata = pageMetadata({
   path: "/projects",
-  title: "Projects",
-  description:
-    "Case studies by Vijay Narola: an enterprise SaaS with 13 NestJS microservices, an AI pet-training app, healthcare IoT dashboards and a freight route planner.",
+  title: pageLabel("/projects"),
+  description: `Case studies by ${site.name}: an enterprise SaaS with ${profile.microservices} NestJS microservices, an AI pet-training app, healthcare IoT dashboards and a freight route planner.`,
 });
 
 export default function ProjectsPage() {
   return (
     <>
       <PageHeader
-        title="Projects"
+        title={pageLabel("/projects")}
         intro="Client work from the last few years. The clients are under NDA, so names and screenshots are left out, but the problems, my role and the engineering are real."
       />
       <div className="grid gap-5 md:grid-cols-2">

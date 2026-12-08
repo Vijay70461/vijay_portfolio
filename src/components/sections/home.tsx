@@ -1,17 +1,13 @@
-import Image from "next/image";
 import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
-import { site } from "@/data/site";
+import { pageLabel, profile, site } from "@/data/site";
 import { skills } from "@/data/skills";
 import { experience } from "@/data/experience";
 import { testimonials } from "@/data/testimonials";
 import { Reveal } from "@/components/effects";
+import { ProfileImage } from "@/components/avatar";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
-import {
-  ButtonLink,
-  PostRow,
-  ProjectCard,
-  SectionHeading,
-} from "@/components/ui";
+import { ButtonLink, PostRow, ProjectCard, SectionHeading } from "@/components/ui";
+import type { ComponentType } from "react";
 import type { Post, ProjectSummary } from "@/lib/content";
 
 /** Large portrait for the hero, with a small caption card. */
@@ -19,34 +15,35 @@ function Portrait() {
   return (
     <div className="relative mx-auto w-full max-w-[380px]">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-accent-soft via-bg-elev to-bg-elev">
-        {site.photo ? (
-          <Image
-            src={site.photo}
-            alt={`Photo of ${site.name}`}
-            fill
-            sizes="(min-width: 1024px) 380px, 80vw"
-            preload
-            className="object-cover object-top"
-          />
-        ) : (
-          <div className="grid h-full place-items-center text-6xl font-semibold text-accent">
-            {site.initials}
-          </div>
-        )}
+        <ProfileImage
+          sizes="(min-width: 1024px) 380px, 80vw"
+          preload
+          imageClassName="object-cover object-top"
+          initialsClassName="text-6xl"
+        />
       </div>
-      <div className="absolute -bottom-5 left-5 right-5 flex items-center gap-3 rounded-xl border border-border bg-bg-elev/95 px-4 py-3 shadow-lg backdrop-blur">
-        <span className="relative flex size-2.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
-        </span>
-        <p className="text-sm">
-          <span className="font-medium">Open to new roles</span>
-          <span className="text-muted"> · full stack / frontend</span>
-        </p>
-      </div>
+      {profile.openTo && (
+        <div className="absolute -bottom-5 left-5 right-5 flex items-center gap-3 rounded-xl border border-border bg-bg-elev/95 px-4 py-3 shadow-lg backdrop-blur">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
+          </span>
+          <p className="text-sm">
+            <span className="font-medium">Open to new roles</span>
+            <span className="text-muted"> · {profile.openToShort}</span>
+          </p>
+        </div>
+      )}
     </div>
   );
 }
+
+/** Icon links next to the hero buttons. */
+const heroLinks: { label: string; href: string; Icon: ComponentType<{ className?: string }> }[] = [
+  { label: "Email", href: `mailto:${site.email}`, Icon: Mail },
+  { label: "LinkedIn", href: site.socials.linkedin, Icon: LinkedinIcon },
+  ...(site.socials.github ? [{ label: "GitHub", href: site.socials.github, Icon: GithubIcon }] : []),
+];
 
 export function Hero() {
   return (
@@ -55,9 +52,7 @@ export function Hero() {
         <p className="flex items-center gap-1.5 text-sm text-muted">
           <MapPin className="size-4" /> {site.location}
         </p>
-        <h1 className="font-display mt-5 text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">
-          {site.name}
-        </h1>
+        <h1 className="font-display mt-5 text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">{site.name}</h1>
         <p className="mt-4 text-xl text-muted sm:text-2xl">
           {site.title} · <span className="text-fg">{site.stack}</span>
         </p>
@@ -71,33 +66,18 @@ export function Hero() {
             <Download className="size-4" /> Resume
           </ButtonLink>
           <div className="ml-1 flex items-center gap-1">
-            <a
-              href={`mailto:${site.email}`}
-              aria-label="Email"
-              className="grid size-10 place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-fg"
-            >
-              <Mail className="size-[18px]" />
-            </a>
-            <a
-              href={site.socials.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              className="grid size-10 place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-fg"
-            >
-              <LinkedinIcon className="size-[18px]" />
-            </a>
-            {site.socials.github && (
+            {heroLinks.map(({ label, href, Icon }) => (
               <a
-                href={site.socials.github}
-                target="_blank"
+                key={label}
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
-                aria-label="GitHub"
+                aria-label={label}
                 className="grid size-10 place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-fg"
               >
-                <GithubIcon className="size-[18px]" />
+                <Icon className="size-[18px]" />
               </a>
-            )}
+            ))}
           </div>
         </div>
 
@@ -114,10 +94,7 @@ export function Hero() {
 export function SelectedWork({ projects }: { projects: ProjectSummary[] }) {
   return (
     <section className="py-14">
-      <SectionHeading
-        title="Selected work"
-        action={{ href: "/projects", text: "All projects" }}
-      />
+      <SectionHeading title="Selected work" action={{ href: "/projects", text: "All projects" }} />
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((p, i) => (
           <Reveal key={p.slug} delay={i * 60} className="h-full">
@@ -134,14 +111,9 @@ export function Experience() {
     <section className="py-14">
       <SectionHeading title="Experience" />
       {experience.map((job) => (
-        <div
-          key={job.company}
-          className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-12"
-        >
+        <div key={job.company} className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-12">
           <div>
-            <p className="text-lg font-semibold tracking-tight">
-              {job.company}
-            </p>
+            <p className="text-lg font-semibold tracking-tight">{job.company}</p>
             <p className="text-muted">{job.role}</p>
             <p className="mt-1 text-sm text-subtle">
               {job.period} · {job.location}
@@ -152,10 +124,7 @@ export function Experience() {
             <ol className="mt-7 space-y-6 border-l border-border">
               {job.milestones.map((m) => (
                 <li key={m.text} className="relative pl-6">
-                  <span
-                    aria-hidden
-                    className="absolute -left-[4.5px] top-2 size-2 rounded-full bg-accent"
-                  />
+                  <span aria-hidden className="absolute -left-[4.5px] top-2 size-2 rounded-full bg-accent" />
                   <p className="text-sm font-medium text-subtle">{m.period}</p>
                   <p className="mt-1 leading-relaxed">{m.text}</p>
                 </li>
@@ -174,21 +143,12 @@ export function Skills() {
       <SectionHeading title="Skills & tools" />
       <div className="grid gap-5 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
         {skills.map((g) => (
-          <div
-            key={g.group}
-            className="rounded-xl border border-border bg-bg-elev p-5"
-          >
+          <div key={g.group} className="rounded-xl border border-border bg-bg-elev p-5">
             <h3 className="flex items-baseline justify-between font-semibold tracking-tight">
               {g.group}
-              {"note" in g && (
-                <span className="text-xs font-normal text-subtle">
-                  {g.note}
-                </span>
-              )}
+              {"note" in g && <span className="text-xs font-normal text-subtle">{g.note}</span>}
             </h3>
-            <p className="mt-3 text-[15px] leading-relaxed text-muted">
-              {g.items.join(", ")}
-            </p>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted">{g.items.join(", ")}</p>
           </div>
         ))}
       </div>
@@ -203,21 +163,11 @@ export function Testimonials() {
       <SectionHeading title="What colleagues say" />
       <div className="grid gap-5 md:grid-cols-2">
         {testimonials.map((t) => (
-          <figure
-            key={t.name}
-            className="rounded-xl border border-border bg-bg-elev p-6"
-          >
-            <blockquote className="text-lg leading-relaxed">
-              &ldquo;{t.quote}&rdquo;
-            </blockquote>
+          <figure key={t.name} className="rounded-xl border border-border bg-bg-elev p-6">
+            <blockquote className="text-lg leading-relaxed">&ldquo;{t.quote}&rdquo;</blockquote>
             <figcaption className="mt-5 text-sm">
               {t.href ? (
-                <a
-                  href={t.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="link font-medium"
-                >
+                <a href={t.href} target="_blank" rel="noreferrer" className="link font-medium">
                   {t.name}
                 </a>
               ) : (
@@ -236,10 +186,7 @@ export function LatestPosts({ posts }: { posts: Post[] }) {
   if (posts.length === 0) return null;
   return (
     <section className="py-14">
-      <SectionHeading
-        title="Writing"
-        action={{ href: "/blog", text: "All posts" }}
-      />
+      <SectionHeading title={pageLabel("/blog")} action={{ href: "/blog", text: "All posts" }} />
       <div className="-mt-6">
         {posts.map((p) => (
           <PostRow key={p.slug} post={p} />
@@ -254,12 +201,9 @@ export function ContactCta() {
     <section className="py-14">
       <div className="grid items-center gap-8 rounded-2xl border border-border bg-bg-elev p-8 sm:p-12 lg:grid-cols-[1fr_auto]">
         <div>
-          <h2 className="font-display text-3xl sm:text-4xl">
-            Hiring, or have something to build?
-          </h2>
+          <h2 className="font-display text-3xl sm:text-4xl">Hiring, or have something to build?</h2>
           <p className="mt-3 max-w-xl text-lg leading-relaxed text-muted">
-            I&apos;m open to full stack and frontend roles. Email is the fastest
-            way to reach me.
+            {profile.openTo ? `I'm open to ${profile.openTo}. ` : ""}Email is the fastest way to reach me.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

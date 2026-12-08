@@ -30,7 +30,9 @@ export function Architecture({ title, layers }: { title?: string; layers: Layer[
           </div>
         ))}
       </div>
-      {title && <figcaption className="mt-5 text-sm text-muted">{title.charAt(0).toUpperCase() + title.slice(1)}</figcaption>}
+      {title && (
+        <figcaption className="mt-5 text-sm text-muted">{title.charAt(0).toUpperCase() + title.slice(1)}</figcaption>
+      )}
     </figure>
   );
 }
