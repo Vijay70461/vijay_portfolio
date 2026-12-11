@@ -18,7 +18,7 @@ export const experience: Role[] = [
     period: `${profile.startedShort} – Present`,
     location: site.location,
     summary:
-      "Started on the frontend, now own features end to end. Recognized as a Consistent High Performer and mentor junior developers on the team.",
+      "Started on the frontend, now own features end to end. Recognized as a Consistent High Performer. Mentor junior developers on the team.",
     milestones: [
       {
         period: "2026",
@@ -50,7 +50,7 @@ export const experience: Role[] = [
       },
       {
         period: "2023",
-        text: "Built the carrier and shipper portals in Next.js for a freight brokerage platform.",
+        text: "Built the internal workspace a freight brokerage runs its desk on, in Next.js: orders and lanes through to carrier coverage, carrier compliance documents, and the CRM side.",
       },
     ],
   },

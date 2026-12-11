@@ -21,7 +21,7 @@ export const skills = [
     note: `${profile.frontendYears} yrs`,
     items: [
       "React 19",
-      "Next.js 14/15",
+      "Next.js 14–16",
       "Vite",
       "TypeScript",
       "JavaScript ES6+",
@@ -30,7 +30,7 @@ export const skills = [
       "Zustand",
       "TanStack Query",
       "Material-UI",
-      "Shadcn UI",
+      "shadcn/ui",
       "Radix UI",
       "Base UI",
       "React Flow",

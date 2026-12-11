@@ -15,7 +15,7 @@ export default function ProjectsPage() {
     <>
       <PageHeader
         title={pageLabel("/projects")}
-        intro="Client work from the last few years. The clients are under NDA, so names and screenshots are left out, but the problems, my role and the engineering are real."
+        intro="Client work from the last few years. The work is under NDA, so client names and screenshots are left out, but the problems, my role and the engineering are real."
       />
       <div className="grid gap-5 md:grid-cols-2">
         {getProjects().map((p, i) => (

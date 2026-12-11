@@ -14,7 +14,7 @@ const SUGGESTIONS = [
   `What's ${site.shortName}'s tech stack?`,
   ...(profile.openTo ? ["Is he open to new roles?"] : []),
   "Tell me about his backend work",
-  "Which project is he proudest of?",
+  "What AI features has he built?",
   "How can I contact him?",
 ];
 

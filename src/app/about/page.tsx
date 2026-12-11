@@ -33,7 +33,7 @@ const faq = [
   },
   {
     q: `How much experience does ${site.shortName} have?`,
-    a: `${profile.frontendYears} years building production React and Next.js applications at ${profile.company}, and ${profile.backendYears} years of backend work with Node.js and NestJS, including ${profile.microservices} NestJS services on AWS as the top contributor across all 13 repos.`,
+    a: `${profile.frontendYears} years building production React and Next.js applications at ${profile.company}, and ${profile.backendYears} years of backend work with Node.js and NestJS, including a ${profile.microservices}-service NestJS platform on AWS, where he is the top contributor across every repo.`,
   },
   {
     q: `Where is ${site.shortName} based?`,

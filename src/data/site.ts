@@ -70,7 +70,8 @@ export const site = {
   photo: "/images/vijay.webp" as string | null,
   socials: {
     linkedin: "https://www.linkedin.com/in/vijay-narola-6292a4260",
-    github: "https://github.com/Vijay70461" as string | null,
+    // Set to a profile URL to show the GitHub link again (hero, footer, contact page, JSON-LD).
+    github: null as string | null,
   },
   languages: ["English", "Hindi", "Gujarati"],
   knowsAbout: [

@@ -16,7 +16,7 @@ export default function ContactPage() {
     <>
       <PageHeader
         title="Get in touch"
-        intro={`${profile.openTo ? `Hiring for ${profile.openTo}, or have` : "Have"} a product in mind? Write to me here or use any of the details on the right.`}
+        intro={`${profile.openTo ? `Hiring for ${profile.openTo}, or have` : "Have"} a product in mind? Write to me here, or use any of the contact details listed.`}
       />
       <div className="grid gap-14 md:grid-cols-[1fr_240px]">
         <ContactForm />
