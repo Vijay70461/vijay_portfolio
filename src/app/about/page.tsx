@@ -33,7 +33,7 @@ const faq = [
   },
   {
     q: `How much experience does ${site.shortName} have?`,
-    a: `${profile.frontendYears} years building production React and Next.js applications at ${profile.company}, and ${profile.backendYears} years of backend work with Node.js and NestJS, including designing ${profile.microservices} NestJS microservices on AWS.`,
+    a: `${profile.frontendYears} years building production React and Next.js applications at ${profile.company}, and ${profile.backendYears} years of backend work with Node.js and NestJS, including ${profile.microservices} NestJS services on AWS as the top contributor across all 13 repos.`,
   },
   {
     q: `Where is ${site.shortName} based?`,
@@ -86,9 +86,14 @@ export default function AboutPage() {
             </p>
             <p className="text-muted">
               For the last {profile.backendYears} years I&apos;ve worked on the backend too. On the second phase of an
-              enterprise platform I owned the whole stack, including {profile.microservices} NestJS microservices that
-              communicate through AWS SNS and SQS. It changed how I build frontends too: I now think about the queue and
-              the database before I draw the first screen.
+              enterprise platform I owned the whole stack, including {profile.microservices} NestJS services behind an
+              API gateway, with domain events fanned out over SNS and SQS to the notification and real-time services. It
+              changed how I build frontends too: I now think about the queue and the database before I draw the first
+              screen.
+            </p>
+            <p className="text-muted">
+              The AI side is the part I enjoy most: chat that streams token by token, agents that call real tools
+              instead of guessing, search over embeddings, and spend limits so none of it runs away with the bill.
             </p>
             <p className="text-muted">
               I speak {site.languages.slice(0, -1).join(", ")} and {site.languages.at(-1)}.

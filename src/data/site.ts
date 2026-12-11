@@ -50,7 +50,7 @@ export const site = {
   title: "AI-Augmented Full Stack Developer",
   stack: STACK,
   description: `${NAME} is an AI-augmented full stack developer in ${LOCATION}, building production web apps and AI features with ${STACK}. ${profile.frontendYears} years in frontend, ${profile.backendYears} years in backend, ${profile.shippedProducts} shipped products.`,
-  intro: `I build web products end to end. At ${profile.company} I've spent ${profile.frontendYears} years shipping the frontends of ${profile.shippedProducts} production apps in React and Next.js, and the last ${profile.backendYears} years working on the backend too, most recently designing ${profile.microservices} NestJS services that talk to each other over AWS SNS and SQS. I work AI-first with Claude Code, Cursor and Copilot, and I build AI features too: streaming LLM chat, RAG over pgvector and tool-calling agents.`,
+  intro: `I build web products end to end. At ${profile.company} I've spent ${profile.frontendYears} years shipping the frontends of ${profile.shippedProducts} production apps in React and Next.js, and the last ${profile.backendYears} years on the backend too — most recently a ${profile.microservices}-service NestJS platform on AWS, where services sit behind an API gateway and fan domain events out over SNS and SQS. I work AI-first with Claude Code, Cursor and Copilot, and I build AI features too: streaming LLM chat, tool-calling agents, RAG over pgvector, and a model gateway that switches providers and caps what each tenant spends.`,
   now: {
     text: "Extending a multi-tenant performance-management platform: React 19 on the front, NestJS services on AWS behind it.",
     updated: "Dec 2026",

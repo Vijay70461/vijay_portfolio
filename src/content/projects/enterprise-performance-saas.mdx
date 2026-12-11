@@ -21,7 +21,7 @@ Enterprise leadership teams set goals in slide decks, then lose track of them. T
 
 ## My role
 
-In **Phase 1** I owned the React frontend and contributed to the NestJS backend. In **Phase 2** I took **end-to-end full stack ownership**: I extended the frontend and designed and built **13 new backend microservices**.
+In **Phase 1** I owned the React frontend and contributed to the NestJS backend. In **Phase 2** I took **end-to-end full stack ownership**: I extended the frontend and became the top contributor across all **13 backend services**.
 
 ## What I built
 
@@ -29,7 +29,7 @@ In **Phase 1** I owned the React frontend and contributed to the NestJS backend.
 - **Multi-tenancy with RBAC:** AWS Cognito authentication with tenant-scoped data and role-based permissions in both the UI and the API.
 - **Real-time updates:** WebSocket events keep dashboards current while teams update their work.
 - **AI summaries (Phase 1):** the Vercel AI SDK with **pgvector** produces executive summaries and semantic search across all work items.
-- **An event-driven backend:** services communicate asynchronously through **SNS + SQS**, **SES** sends transactional and notification email, and **S3 + Amplify** handle files and deploys.
+- **An event-driven backend:** services serve requests over HTTP behind an API gateway and publish domain events to **SNS**, consumed from **SQS** by the notification, real-time and ingestion services. **SES** sends transactional and notification email, and **S3 + Amplify** handle files and deploys.
 - **Schema integrity:** shared Prisma models and consistent API contracts between the Phase 1 services and the 13 new ones.
 - **The Phase 2 web app:** I'm its main author (**253 of 280 commits**). It's a React 19 + Vite 8 + TypeScript single-page app with React Router 7, TanStack Query 5, Tailwind v4 and Base UI. Screens include Kanban (dnd-kit), Timeline, Cascade and a planning canvas (React Flow), an Item Console tile board, a roles matrix, approvals, triggers, a board view and a super-admin console. It has shipped through v1.15.
 

@@ -30,7 +30,7 @@ export const experience: Role[] = [
       },
       {
         period: "2026",
-        text: `Took full-stack ownership of Phase 2 of an enterprise SaaS platform: designed and built ${profile.microservices} NestJS microservices, with SNS/SQS messaging, SES email, and S3 + Amplify for files and deploys.`,
+        text: `Took full-stack ownership of Phase 2 of an enterprise SaaS platform: top contributor across all ${profile.microservices} NestJS services (~1,170 commits), with HTTP behind an API gateway, domain events over SNS/SQS with a transactional outbox, SES email, and S3 + Amplify for files and deploys.`,
       },
       {
         period: "2026",
