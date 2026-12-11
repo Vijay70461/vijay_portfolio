@@ -191,7 +191,7 @@ export function CommandPaletteDialog({
             aria-expanded="true"
             aria-controls="cmdk-list"
             aria-activedescendant={filtered[active] ? `cmdk-${active}` : undefined}
-            className="h-14 w-full bg-transparent text-[15px] outline-none placeholder:text-subtle focus-visible:outline-none"
+            className="h-14 w-full bg-transparent text-base outline-none sm:text-[15px] placeholder:text-subtle focus-visible:outline-none"
           />
           <kbd className="shrink-0 rounded-md border border-border px-1.5 py-0.5 font-mono text-[10px] text-subtle">
             esc
